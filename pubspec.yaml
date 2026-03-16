@@ -1,0 +1,66 @@
+name: kptcl_survey
+description: KPTCL Power Grid Survey Application with offline-first architecture
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+  flutter: '>=3.10.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  flutter_appauth: ^6.0.0
+  flutter_secure_storage: ^9.0.0
+  jwt_decoder: ^2.0.1
+
+  image_picker: ^1.1.2
+  image_picker_android: ^0.8.8
+  image_picker_ios: ^0.8.8
+  # UI & Navigation
+  cupertino_icons: ^1.0.2
+
+  # Maps
+  flutter_map: ^6.1.0
+  latlong2: ^0.9.1
+
+  # Location Services
+  geolocator: ^10.1.0
+  permission_handler: ^12.0.1
+
+  # Database (SQLite)
+  sqflite: ^2.3.0
+  path: ^1.8.3
+  sqflite_common_ffi: ^2.3.0
+  path_provider: ^2.1.1
+
+  # API & HTTP
+  http: ^1.1.0
+
+  # Connectivity
+  connectivity_plus: ^5.0.2
+
+  # User Session & Preferences
+  shared_preferences: ^2.2.2
+
+  # JSON Serialization (optional)
+  json_annotation: ^4.8.1
+
+  # Utilities
+  intl: ^0.19.0
+  uuid: ^4.1.0
+
+  # State Management (optional)
+  provider: ^6.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^2.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
