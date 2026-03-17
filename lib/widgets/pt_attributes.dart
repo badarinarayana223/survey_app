@@ -111,17 +111,19 @@ class _PTAttributesDialogState extends State<PTAttributesDialog> {
   }
 
   void _loadExistingPhotos() {
-    if (widget.markerData.photos.isNotEmpty) {
+    if (widget.markerData.photos != null &&
+        widget.markerData.photos!.isNotEmpty) {
       try {
-        final base64Photos = widget.markerData.photos;
-        if (kDebugMode) {
-          print('📸 Loading ${base64Photos.length} photos from DB...');
-        }
+        final base64Photos = widget.markerData.photos!;
+        print('📸 Loading ${base64Photos.length} photos from DB...');
 
         setState(() {
           _ptPhotos = base64Photos.map((photoMap) {
-            final base64Data = photoMap['base64Data'] as String?;
-            final fileType = photoMap['fileType'] as String? ?? 'jpg';
+            final base64Data =
+            photoMap is Map ? photoMap['base64Data'] as String? : null;
+            final fileType = photoMap is Map
+                ? (photoMap['fileType'] as String? ?? 'jpg')
+                : 'jpg';
 
             if (base64Data == null || base64Data.isEmpty) return null;
 
@@ -132,21 +134,15 @@ class _PTAttributesDialogState extends State<PTAttributesDialog> {
               tempFile.writeAsBytesSync(bytes);
               return tempFile;
             } catch (e) {
-              if (kDebugMode) {
-                print('⚠️ Error creating temp file: $e');
-              }
+              print('⚠️ Error creating temp file: $e');
               return null;
             }
           }).whereType<File>().toList();
         });
 
-        if (kDebugMode) {
-          print('✅ Loaded ${_ptPhotos.length} photos from Base64');
-        }
+        print('✅ Loaded ${_ptPhotos.length} photos from Base64');
       } catch (e) {
-        if (kDebugMode) {
-          print('❌ Error loading photos: $e');
-        }
+        print('❌ Error loading photos: $e');
       }
     }
   }
