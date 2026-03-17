@@ -8,7 +8,7 @@ void main() {
 
   for (final entity in dir.listSync(recursive: true)) {
     if (entity is File && entity.path.endsWith('.dart')) {
-      final count = processFile(entity as File);
+      final count = processFile(entity);
       if (count > 0) {
         totalFixed += count;
         if (kDebugMode) {
@@ -50,7 +50,9 @@ int processFile(File file) {
     if (stripped.startsWith('print(')) {
       // Check if the previous meaningful line is already if (kDebugMode) {
       var j = result.length - 1;
-      while (j >= 0 && result[j].trim().isEmpty) j--;
+      while (j >= 0 && result[j].trim().isEmpty) {
+        j--;
+      }
       final prevTrimmed = j >= 0 ? result[j].trim() : '';
 
       if (prevTrimmed == 'if (kDebugMode) {') {
@@ -75,7 +77,7 @@ int processFile(File file) {
       for (final pl in printLines) {
         result.add('  $pl'); // Add 2 extra spaces
       }
-      result.add('${indent}}');
+      result.add('$indent}');
       fixCount++;
       i++;
       continue;

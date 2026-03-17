@@ -130,7 +130,9 @@ class _CTAttributesDialogState extends State<CTAttributesDialog> {
         widget.markerData.photos!.isNotEmpty) {
       try {
         final base64Photos = widget.markerData.photos!;
-        print('📸 Loading ${base64Photos.length} photos from DB...');
+        if (kDebugMode) {
+          print('📸 Loading ${base64Photos.length} photos from DB...');
+        }
 
         setState(() {
           _ctPhotos = base64Photos.map((photoMap) {
@@ -149,15 +151,21 @@ class _CTAttributesDialogState extends State<CTAttributesDialog> {
               tempFile.writeAsBytesSync(bytes);
               return tempFile;
             } catch (e) {
-              print('⚠️ Error creating temp file: $e');
+              if (kDebugMode) {
+                print('⚠️ Error creating temp file: $e');
+              }
               return null;
             }
           }).whereType<File>().toList();
         });
 
-        print('✅ Loaded ${_ctPhotos.length} photos from Base64');
+        if (kDebugMode) {
+          print('✅ Loaded ${_ctPhotos.length} photos from Base64');
+        }
       } catch (e) {
-        print('❌ Error loading photos: $e');
+        if (kDebugMode) {
+          print('❌ Error loading photos: $e');
+        }
       }
     }
   }

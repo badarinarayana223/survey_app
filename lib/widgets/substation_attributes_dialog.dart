@@ -120,7 +120,9 @@ class _SubstationAttributesDialogState
       try {
         final base64Photos = widget.markerData.photos!;
 
-        print('📸 Loading ${base64Photos.length} photos from DB...');
+        if (kDebugMode) {
+          print('📸 Loading ${base64Photos.length} photos from DB...');
+        }
 
         setState(() {
           _substationPhotos = base64Photos.map((photoMap) {

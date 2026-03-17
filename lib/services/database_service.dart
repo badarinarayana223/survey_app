@@ -172,7 +172,11 @@ class DatabaseService {
             print(
                 '📊 Old schema columns: ${tableInfo.map((c) => c['name']).join(", ")}');
           }
-          if (hasPhotosColumn) print('  ✓ Has photos column (will migrate)');
+          if (hasPhotosColumn) {
+            if (kDebugMode) {
+              print('  ✓ Has photos column (will migrate)');
+            }
+          }
           if (hasPolylineColumn) {
             if (kDebugMode) {
               print('  ✓ Has polylinePoints column (will migrate)');

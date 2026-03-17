@@ -102,7 +102,9 @@ class _LAAttributesDialogState extends State<LAAttributesDialog> {
         widget.markerData.photos!.isNotEmpty) {
       try {
         final base64Photos = widget.markerData.photos!;
-        print('📸 Loading ${base64Photos.length} photos from DB...');
+        if (kDebugMode) {
+          print('📸 Loading ${base64Photos.length} photos from DB...');
+        }
 
         setState(() {
           _laPhotos = base64Photos.map((photoMap) {
@@ -121,15 +123,21 @@ class _LAAttributesDialogState extends State<LAAttributesDialog> {
               tempFile.writeAsBytesSync(bytes);
               return tempFile;
             } catch (e) {
-              print('⚠️ Error creating temp file: $e');
+              if (kDebugMode) {
+                print('⚠️ Error creating temp file: $e');
+              }
               return null;
             }
           }).whereType<File>().toList();
         });
 
-        print('✅ Loaded ${_laPhotos.length} photos from Base64');
+        if (kDebugMode) {
+          print('✅ Loaded ${_laPhotos.length} photos from Base64');
+        }
       } catch (e) {
-        print('❌ Error loading photos: $e');
+        if (kDebugMode) {
+          print('❌ Error loading photos: $e');
+        }
       }
     }
   }
