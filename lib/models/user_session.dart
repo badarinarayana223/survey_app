@@ -1,5 +1,6 @@
 
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter/foundation.dart';
 // import '../services/keycloak_service.dart';
 import '../services/keycloak_auth.dart';
 
@@ -50,16 +51,22 @@ class UserSession {
 
     try {
       var result =  await _keycloakService.login(); // opens Keycloak
-      if(result)
-        print('Login successful. Roles:');
-
-      else
-        print('Login Failed. ');
+      if(result) {
+        if (kDebugMode) {
+          print('Login successful. Roles:');
+        }
+      } else {
+        if (kDebugMode) {
+          print('Login Failed. ');
+        }
+      }
       return result;
 
     } catch (e) {
 
-        print('Login Failed. ');
+        if (kDebugMode) {
+          print('Login Failed. ');
+        }
         return false;
     }
 

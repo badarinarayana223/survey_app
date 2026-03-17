@@ -1,4 +1,5 @@
 import 'package:flutter_appauth/flutter_appauth.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
 import 'package:http/http.dart' as http;
@@ -25,11 +26,21 @@ class KeycloakAuth {
   Future<bool> login() async {
     try {
 
-      print('=== KEYCLOAK DEBUG INFO ===');
-      print('Client ID: $_clientId');
-      print('Redirect URL: $_redirectUrl');
-      print('Discovery URL: $_discoveryUrl');
-      print('==========================');
+      if (kDebugMode) {
+        print('=== KEYCLOAK DEBUG INFO ===');
+      }
+      if (kDebugMode) {
+        print('Client ID: $_clientId');
+      }
+      if (kDebugMode) {
+        print('Redirect URL: $_redirectUrl');
+      }
+      if (kDebugMode) {
+        print('Discovery URL: $_discoveryUrl');
+      }
+      if (kDebugMode) {
+        print('==========================');
+      }
 
 
 
@@ -44,7 +55,9 @@ class KeycloakAuth {
           allowInsecureConnections: true,
         ),
       );
-      print('Login succesfull from keycloak $result');
+      if (kDebugMode) {
+        print('Login succesfull from keycloak $result');
+      }
       if (result != null) {
         await _storage.write(key: 'access_token', value: result.accessToken);
         await _storage.write(key: 'refresh_token', value: result.refreshToken);
@@ -53,7 +66,9 @@ class KeycloakAuth {
       }
       return false;
     } catch (e) {
-      print('Login error: $e');
+      if (kDebugMode) {
+        print('Login error: $e');
+      }
       return false;
     }
   }
@@ -73,7 +88,9 @@ class KeycloakAuth {
       await _storage.deleteAll();
       return true;
     } catch (e) {
-      print('Logout error: $e');
+      if (kDebugMode) {
+        print('Logout error: $e');
+      }
       // Still clear local storage even if logout request fails
       await _storage.deleteAll();
       return false;
@@ -92,7 +109,9 @@ class KeycloakAuth {
 
       return JwtDecoder.decode(idToken);
     } catch (e) {
-      print('Error getting ID claims: $e');
+      if (kDebugMode) {
+        print('Error getting ID claims: $e');
+      }
       return null;
     }
   }
@@ -104,7 +123,9 @@ class KeycloakAuth {
 
       return !JwtDecoder.isExpired(accessToken);
     } catch (e) {
-      print('Error checking login status: $e');
+      if (kDebugMode) {
+        print('Error checking login status: $e');
+      }
       return false;
     }
   }
@@ -159,7 +180,9 @@ class KeycloakAuth {
         }
       }
     } catch (e) {
-      print('Token refresh error: $e');
+      if (kDebugMode) {
+        print('Token refresh error: $e');
+      }
       // Clear tokens if refresh fails
       await _storage.deleteAll();
     }
@@ -183,7 +206,9 @@ class KeycloakAuth {
         },
       );
     } catch (e) {
-      print('HTTP GET error: $e');
+      if (kDebugMode) {
+        print('HTTP GET error: $e');
+      }
       return null;
     }
   }
@@ -207,7 +232,9 @@ class KeycloakAuth {
         body: body != null ? jsonEncode(body) : null,
       );
     } catch (e) {
-      print('HTTP POST error: $e');
+      if (kDebugMode) {
+        print('HTTP POST error: $e');
+      }
       return null;
     }
   }
@@ -231,7 +258,9 @@ class KeycloakAuth {
         body: body != null ? jsonEncode(body) : null,
       );
     } catch (e) {
-      print('HTTP PUT error: $e');
+      if (kDebugMode) {
+        print('HTTP PUT error: $e');
+      }
       return null;
     }
   }
@@ -254,7 +283,9 @@ class KeycloakAuth {
         },
       );
     } catch (e) {
-      print('HTTP DELETE error: $e');
+      if (kDebugMode) {
+        print('HTTP DELETE error: $e');
+      }
       return null;
     }
   }

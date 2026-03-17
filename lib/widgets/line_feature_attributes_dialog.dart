@@ -172,7 +172,7 @@ class _LineFeatureAttributesDialogState extends State<LineFeatureAttributesDialo
                   },
                   child: Text(
                     _isEditing ? 'Done' : 'Edit',
-                    style: TextStyle(
+                    style: const TextStyle(
                       color: Colors.blue,
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
@@ -207,9 +207,9 @@ class _LineFeatureAttributesDialogState extends State<LineFeatureAttributesDialo
                               onChanged: (value) {
                                 _attributes[entry.key] = value;
                               },
-                              decoration: InputDecoration(
+                              decoration: const InputDecoration(
                                 border: OutlineInputBorder(),
-                                contentPadding: const EdgeInsets.all(8),
+                                contentPadding: EdgeInsets.all(8),
                                 isDense: true,
                               ),
                               style: const TextStyle(fontSize: 12),

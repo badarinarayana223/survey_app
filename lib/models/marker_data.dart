@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:latlong2/latlong.dart';
 
 // ✅ OPTIMIZED FOR SCHEMA NORMALIZATION
@@ -87,8 +88,12 @@ class MarkerData {
 
   /// Convert to JSON for API calls (FULL DATA - includes photos & polylines)
   Map<String, dynamic> toJson() {
-    print('');
-    print('📦 Building JSON for marker: $id');
+    if (kDebugMode) {
+      print('');
+    }
+    if (kDebugMode) {
+      print('📦 Building JSON for marker: $id');
+    }
 
     // ✅ Handle TRANSMISSION_LINES field
     Map<String, dynamic>? cleanAttributes;
@@ -99,27 +104,41 @@ class MarkerData {
       if (cleanAttributes.containsKey('TRANSMISSION_LINES')) {
         final tlData = cleanAttributes['TRANSMISSION_LINES'];
 
-        print('   TRANSMISSION_LINES raw type: ${tlData.runtimeType}');
+        if (kDebugMode) {
+          print('   TRANSMISSION_LINES raw type: ${tlData.runtimeType}');
+        }
 
         if (tlData is List) {
-          print('   ✅ TRANSMISSION_LINES is a List: ${tlData.length} items');
+          if (kDebugMode) {
+            print('   ✅ TRANSMISSION_LINES is a List: ${tlData.length} items');
+          }
           try {
             cleanAttributes['TRANSMISSION_LINES'] = jsonEncode(tlData);
-            print('   ✅ Converted to JSON string for backend');
+            if (kDebugMode) {
+              print('   ✅ Converted to JSON string for backend');
+            }
           } catch (e) {
-            print('   ❌ Error converting to string: $e');
+            if (kDebugMode) {
+              print('   ❌ Error converting to string: $e');
+            }
             cleanAttributes['TRANSMISSION_LINES'] = '[]';
           }
         } else if (tlData is String) {
-          print('   ✅ Already a string');
+          if (kDebugMode) {
+            print('   ✅ Already a string');
+          }
         } else {
-          print('   ⚠️ Unknown type - converting to JSON string');
+          if (kDebugMode) {
+            print('   ⚠️ Unknown type - converting to JSON string');
+          }
           cleanAttributes['TRANSMISSION_LINES'] = jsonEncode(tlData ?? []);
         }
       }
     }
 
-    print('');
+    if (kDebugMode) {
+      print('');
+    }
 
     return {
       // ✅ Backend field names (must match CreateMarkerRequest exactly)
@@ -214,7 +233,9 @@ class MarkerData {
           parsedAttributes =
               jsonDecode(map['attributes']) as Map<String, dynamic>;
         } catch (e) {
-          print('⚠️ Error parsing attributes JSON: $e');
+          if (kDebugMode) {
+            print('⚠️ Error parsing attributes JSON: $e');
+          }
           parsedAttributes = {};
         }
       }
@@ -237,7 +258,9 @@ class MarkerData {
         serverSyncId: map['serverSyncId'],
       );
     } catch (e) {
-      print('❌ Error parsing MarkerData from map: $e');
+      if (kDebugMode) {
+        print('❌ Error parsing MarkerData from map: $e');
+      }
       return MarkerData(
         id: map['id'] ?? '',
         type: map['type'] ?? '',
@@ -294,7 +317,9 @@ class MarkerData {
           parsedPhotos.add(photoData);
         }
       } catch (e) {
-        print('⚠️ Error parsing photo: $e');
+        if (kDebugMode) {
+          print('⚠️ Error parsing photo: $e');
+        }
       }
     }
 
@@ -315,7 +340,9 @@ class MarkerData {
 
       return copyWith(polylinePoints: points);
     } catch (e) {
-      print('⚠️ Error parsing polyline from DB: $e');
+      if (kDebugMode) {
+        print('⚠️ Error parsing polyline from DB: $e');
+      }
       return copyWith(polylinePoints: null);
     }
   }
@@ -331,7 +358,9 @@ class MarkerData {
         return photosData.whereType<Map<String, dynamic>>().toList();
       }
     } catch (e) {
-      print('⚠️ Error parsing photos: $e');
+      if (kDebugMode) {
+        print('⚠️ Error parsing photos: $e');
+      }
     }
     return [];
   }
@@ -348,11 +377,13 @@ class MarkerData {
             final lng = (p['longitude'] as num?)?.toDouble() ?? 0.0;
             return LatLng(lat, lng);
           }
-          return LatLng(0, 0);
+          return const LatLng(0, 0);
         }).toList();
       }
     } catch (e) {
-      print('⚠️ Error parsing polyline points: $e');
+      if (kDebugMode) {
+        print('⚠️ Error parsing polyline points: $e');
+      }
     }
     return null;
   }

@@ -1,6 +1,5 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_map/flutter_map.dart';
-import 'package:latlong2/latlong.dart';
 
 /// Custom WMS tile provider that converts z/x/y to bbox
 class WmsTileProvider extends TileProvider {
@@ -41,12 +40,12 @@ class WmsTileProvider extends TileProvider {
 
   /// Convert tile coordinates to bounding box
   Map<String, double> _getTileBounds(int z, int x, int y) {
-    const double EARTH_RADIUS = 6371000; // meters
-    const double EARTH_CIRCUMFERENCE = 2 * 3.14159265359 * EARTH_RADIUS;
+    const double earthRadius = 6371000; // meters
+    const double earthCircumference = 2 * 3.14159265359 * earthRadius;
 
-    final tileSize = EARTH_CIRCUMFERENCE / (1 << z);
-    final minx = -EARTH_CIRCUMFERENCE / 2 + x * tileSize;
-    final maxy = EARTH_CIRCUMFERENCE / 2 - y * tileSize;
+    final tileSize = earthCircumference / (1 << z);
+    final minx = -earthCircumference / 2 + x * tileSize;
+    final maxy = earthCircumference / 2 - y * tileSize;
     final maxx = minx + tileSize;
     final miny = maxy - tileSize;
 

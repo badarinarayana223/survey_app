@@ -1,10 +1,12 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:sqflite/sqflite.dart';
 import 'package:path_provider/path_provider.dart';
 import '../models/picklist_data.dart';
 
 class PickListDatabaseService {
-  static final PickListDatabaseService _instance = PickListDatabaseService._internal();
+  static final PickListDatabaseService _instance =
+      PickListDatabaseService._internal();
   static Database? _database;
 
   factory PickListDatabaseService() {
@@ -24,12 +26,16 @@ class PickListDatabaseService {
   /// Initialize picklist database
   Future<Database> _initDatabase() async {
     try {
-      print('🔧 Initializing PickList database...');
+      if (kDebugMode) {
+        print('🔧 Initializing PickList database...');
+      }
 
       final directory = await getApplicationDocumentsDirectory();
       final path = '${directory.path}/kptcl_picklist.db';
 
-      print('📁 PickList DB path: $path');
+      if (kDebugMode) {
+        print('📁 PickList DB path: $path');
+      }
 
       final database = await openDatabase(
         path,
@@ -38,10 +44,14 @@ class PickListDatabaseService {
         onUpgrade: _onUpgrade,
       );
 
-      print('✅ PickList database initialized');
+      if (kDebugMode) {
+        print('✅ PickList database initialized');
+      }
       return database;
     } catch (e) {
-      print('❌ Error initializing PickList DB: $e');
+      if (kDebugMode) {
+        print('❌ Error initializing PickList DB: $e');
+      }
       rethrow;
     }
   }
@@ -49,7 +59,9 @@ class PickListDatabaseService {
   /// Create picklist tables
   Future<void> _onCreate(Database db, int version) async {
     try {
-      print('📝 Creating PickList tables...');
+      if (kDebugMode) {
+        print('📝 Creating PickList tables...');
+      }
 
       // Main picklist table
       // Composite key: (tableName, fieldName, vid)
@@ -77,17 +89,24 @@ class PickListDatabaseService {
       // Create indexes for faster queries
       await db.execute('CREATE INDEX idx_tableName ON picklists(tableName)');
       await db.execute('CREATE INDEX idx_fieldName ON picklists(fieldName)');
-      await db.execute('CREATE INDEX idx_table_field ON picklists(tableName, fieldName)');
+      await db.execute(
+          'CREATE INDEX idx_table_field ON picklists(tableName, fieldName)');
 
-      print('✅ PickList tables created');
+      if (kDebugMode) {
+        print('✅ PickList tables created');
+      }
     } catch (e) {
-      print('❌ Error creating PickList tables: $e');
+      if (kDebugMode) {
+        print('❌ Error creating PickList tables: $e');
+      }
       rethrow;
     }
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
-    print('🔄 PickList database upgraded from $oldVersion to $newVersion');
+    if (kDebugMode) {
+      print('🔄 PickList database upgraded from $oldVersion to $newVersion');
+    }
   }
 
   /// Get dropdown items with VID as value and VALUE as display
@@ -104,22 +123,24 @@ class PickListDatabaseService {
       );
 
       // ✅ Create items: VID as value, VALUE as display
-      final items = results
-          .map((map) {
+      final items = results.map((map) {
         final vid = map['vid'] as String?;
         final value = map['value'] as String?;
 
         return DropdownMenuItem<String?>(
-          value: vid,  // ← Use VID internally
-          child: Text(value ?? vid ?? ''),  // ← Display VALUE
+          value: vid, // ← Use VID internally
+          child: Text(value ?? vid ?? ''), // ← Display VALUE
         );
-      })
-          .toList();
+      }).toList();
 
-      print('✅ Created ${items.length} dropdown items for ${tableName}');
+      if (kDebugMode) {
+        print('✅ Created ${items.length} dropdown items for $tableName');
+      }
       return items;
     } catch (e) {
-      print('❌ Error getting dropdown items: $e');
+      if (kDebugMode) {
+        print('❌ Error getting dropdown items: $e');
+      }
       return [];
     }
   }
@@ -141,18 +162,21 @@ class PickListDatabaseService {
         final vid = row['vid'] as String?;
         final value = row['value'] as String?;
         if (vid != null && value != null) {
-          map[vid] = value;  // VID → VALUE mapping
+          map[vid] = value; // VID → VALUE mapping
         }
       }
 
-      print('✅ Created VID→VALUE map with ${map.length} items');
+      if (kDebugMode) {
+        print('✅ Created VID→VALUE map with ${map.length} items');
+      }
       return map;
     } catch (e) {
-      print('❌ Error creating VID map: $e');
+      if (kDebugMode) {
+        print('❌ Error creating VID map: $e');
+      }
       return {};
     }
   }
-
 
   // ==================== PICKLIST OPERATIONS ====================
 
@@ -169,7 +193,9 @@ class PickListDatabaseService {
 
       return result;
     } catch (e) {
-      print('❌ Error inserting picklist: $e');
+      if (kDebugMode) {
+        print('❌ Error inserting picklist: $e');
+      }
       rethrow;
     }
   }
@@ -179,7 +205,9 @@ class PickListDatabaseService {
     try {
       final db = await database;
 
-      print('📝 Inserting ${picklists.length} picklists...');
+      if (kDebugMode) {
+        print('📝 Inserting ${picklists.length} picklists...');
+      }
 
       int inserted = 0;
       for (var picklist in picklists) {
@@ -191,14 +219,20 @@ class PickListDatabaseService {
           );
           inserted++;
         } catch (e) {
-          print('⚠️ Error inserting picklist ${picklist.vid}: $e');
+          if (kDebugMode) {
+            print('⚠️ Error inserting picklist ${picklist.vid}: $e');
+          }
         }
       }
 
-      print('✅ Inserted $inserted/${picklists.length} picklists');
+      if (kDebugMode) {
+        print('✅ Inserted $inserted/${picklists.length} picklists');
+      }
       return inserted;
     } catch (e) {
-      print('❌ Error in batch insert: $e');
+      if (kDebugMode) {
+        print('❌ Error in batch insert: $e');
+      }
       rethrow;
     }
   }
@@ -216,14 +250,18 @@ class PickListDatabaseService {
         orderBy: 'CAST(vid AS INTEGER) ASC',
       );
 
-      final picklists = results
-          .map((map) => PickListValidation.fromMap(map))
-          .toList();
+      final picklists =
+          results.map((map) => PickListValidation.fromMap(map)).toList();
 
-      print('✅ Fetched ${picklists.length} picklists for $tableName.$fieldName');
+      if (kDebugMode) {
+        print(
+            '✅ Fetched ${picklists.length} picklists for $tableName.$fieldName');
+      }
       return picklists;
     } catch (e) {
-      print('❌ Error getting picklists: $e');
+      if (kDebugMode) {
+        print('❌ Error getting picklists: $e');
+      }
       return [];
     }
   }
@@ -239,18 +277,18 @@ class PickListDatabaseService {
         whereArgs: [tableName],
       );
 
-      return results
-          .map((map) => PickListValidation.fromMap(map))
-          .toList();
+      return results.map((map) => PickListValidation.fromMap(map)).toList();
     } catch (e) {
-      print('❌ Error getting picklists by table: $e');
+      if (kDebugMode) {
+        print('❌ Error getting picklists by table: $e');
+      }
       return [];
     }
   }
 
   /// Get all picklists grouped by table and field
   Future<Map<String, Map<String, List<PickListValidation>>>>
-  getAllPickListsGrouped() async {
+      getAllPickListsGrouped() async {
     try {
       final db = await database;
 
@@ -272,21 +310,28 @@ class PickListDatabaseService {
         grouped[table]![field]!.add(picklist);
       }
 
-      print('✅ Loaded ${results.length} picklists in ${grouped.length} tables');
+      if (kDebugMode) {
+        print('✅ Loaded ${results.length} picklists in ${grouped.length} tables');
+      }
       return grouped;
     } catch (e) {
-      print('❌ Error getting grouped picklists: $e');
+      if (kDebugMode) {
+        print('❌ Error getting grouped picklists: $e');
+      }
       return {};
     }
   }
 
   /// Get dropdown values for a specific field
-  Future<List<String>> getDropdownValues(String tableName, String fieldName) async {
+  Future<List<String>> getDropdownValues(
+      String tableName, String fieldName) async {
     try {
       final picklists = await getPickListsByTableAndField(tableName, fieldName);
       return picklists.map((p) => p.vid ?? '').toList();
     } catch (e) {
-      print('❌ Error getting dropdown values: $e');
+      if (kDebugMode) {
+        print('❌ Error getting dropdown values: $e');
+      }
       return [];
     }
   }
@@ -298,12 +343,14 @@ class PickListDatabaseService {
       final picklists = await getPickListsByTableAndField(tableName, fieldName);
       return picklists
           .map((p) => {
-        'code': p.vid ?? '',
-        'value': p.value ?? '',
-      })
+                'code': p.vid ?? '',
+                'value': p.value ?? '',
+              })
           .toList();
     } catch (e) {
-      print('❌ Error getting dropdown items: $e');
+      if (kDebugMode) {
+        print('❌ Error getting dropdown items: $e');
+      }
       return [];
     }
   }
@@ -313,13 +360,19 @@ class PickListDatabaseService {
     try {
       final db = await database;
 
-      print('🗑️ Clearing all picklists...');
+      if (kDebugMode) {
+        print('🗑️ Clearing all picklists...');
+      }
 
       await db.delete('picklists');
 
-      print('✅ All picklists cleared');
+      if (kDebugMode) {
+        print('✅ All picklists cleared');
+      }
     } catch (e) {
-      print('❌ Error clearing picklists: $e');
+      if (kDebugMode) {
+        print('❌ Error clearing picklists: $e');
+      }
       rethrow;
     }
   }
@@ -335,7 +388,9 @@ class PickListDatabaseService {
 
       return Sqflite.firstIntValue(result) ?? 0;
     } catch (e) {
-      print('❌ Error getting picklist count: $e');
+      if (kDebugMode) {
+        print('❌ Error getting picklist count: $e');
+      }
       return 0;
     }
   }
@@ -350,7 +405,9 @@ class PickListDatabaseService {
     try {
       final db = await database;
 
-      print('📝 Updating sync metadata...');
+      if (kDebugMode) {
+        print('📝 Updating sync metadata...');
+      }
 
       // Delete old metadata
       await db.delete('picklist_sync_metadata');
@@ -364,10 +421,13 @@ class PickListDatabaseService {
           'createdAt': DateTime.now().toIso8601String(),
         },
       );
-
-      print('✅ Sync metadata updated');
+      if (kDebugMode) {
+        print('✅ Sync metadata updated');
+      }
     } catch (e) {
-      print('❌ Error updating sync metadata: $e');
+      if (kDebugMode) {
+        print('❌ Error updating sync metadata: $e');
+      }
     }
   }
 
@@ -384,7 +444,9 @@ class PickListDatabaseService {
 
       return results.first;
     } catch (e) {
-      print('❌ Error getting sync metadata: $e');
+      if (kDebugMode) {
+        print('❌ Error getting sync metadata: $e');
+      }
       return null;
     }
   }
@@ -395,10 +457,14 @@ class PickListDatabaseService {
       if (_database != null) {
         await _database!.close();
         _database = null;
-        print('🔐 PickList database closed');
+        if (kDebugMode) {
+          print('🔐 PickList database closed');
+        }
       }
     } catch (e) {
-      print('❌ Error closing database: $e');
+      if (kDebugMode) {
+        print('❌ Error closing database: $e');
+      }
     }
   }
 }

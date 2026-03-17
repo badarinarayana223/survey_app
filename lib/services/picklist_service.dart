@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../models/picklist_data.dart';
@@ -10,7 +11,7 @@ class PickListService {
   final PickListDatabaseService _databaseService = PickListDatabaseService();
   final PickListApiService _apiService = PickListApiService();
 
-  Map<String, Map<String, Map<String, String>>> _vidToValueMaps = {};
+  final Map<String, Map<String, Map<String, String>>> _vidToValueMaps = {};
 
   final _picklistsController =
   StreamController<Map<String, Map<String, List<PickListValidation>>>>.broadcast();
@@ -49,7 +50,9 @@ class PickListService {
 
       return map[vid] ?? vid;
     } catch (e) {
-      print('❌ Error getting display value: $e');
+      if (kDebugMode) {
+        print('❌ Error getting display value: $e');
+      }
       return vid;
     }
   }
@@ -68,7 +71,9 @@ class PickListService {
       // Fall back to AP
       // return await _apiService.getDropdownMenuItems(tableName, fieldName);
     } catch (e) {
-      print('❌ Error getting dropdown items: $e');
+      if (kDebugMode) {
+        print('❌ Error getting dropdown items: $e');
+      }
       return [];
     }
   }
@@ -121,15 +126,23 @@ class PickListService {
   /// Sync all picklists from server to local database
   Future<bool> syncPickLists() async {
     try {
-      print('\n╔════════════════════════════════════════╗');
-      print('║ PICKLIST SYNCHRONIZATION STARTED       ║');
-      print('╚════════════════════════════════════════╝');
+      if (kDebugMode) {
+        print('\n╔════════════════════════════════════════╗');
+      }
+      if (kDebugMode) {
+        print('║ PICKLIST SYNCHRONIZATION STARTED       ║');
+      }
+      if (kDebugMode) {
+        print('╚════════════════════════════════════════╝');
+      }
 
       // Fetch from server
       final groupedPicklists = await _apiService.getAllPickLists();
 
       if (groupedPicklists == null || groupedPicklists.isEmpty) {
-        print('❌ Failed to fetch picklists from server');
+        if (kDebugMode) {
+          print('❌ Failed to fetch picklists from server');
+        }
         return false;
       }
 
@@ -141,7 +154,9 @@ class PickListService {
         });
       });
 
-      print('   Total picklists to insert: ${allPicklists.length}');
+      if (kDebugMode) {
+        print('   Total picklists to insert: ${allPicklists.length}');
+      }
 
       // Clear old data
       await _databaseService.clearAllPickLists();
@@ -163,13 +178,21 @@ class PickListService {
         totalRecords: inserted,
       );
 
-      print('\n╔════════════════════════════════════════╗');
-      print('║ ✅ SYNC COMPLETED SUCCESSFULLY!        ║');
-      print('╚════════════════════════════════════════╝\n');
+      if (kDebugMode) {
+        print('\n╔════════════════════════════════════════╗');
+      }
+      if (kDebugMode) {
+        print('║ ✅ SYNC COMPLETED SUCCESSFULLY!        ║');
+      }
+      if (kDebugMode) {
+        print('╚════════════════════════════════════════╝\n');
+      }
 
       return true;
     } catch (e) {
-      print('❌ Sync error: $e');
+      if (kDebugMode) {
+        print('❌ Sync error: $e');
+      }
       return false;
     }
   }
@@ -185,7 +208,9 @@ class PickListService {
       }
       return success;
     } catch (e) {
-      print('❌ Error syncing picklist table: $e');
+      if (kDebugMode) {
+        print('❌ Error syncing picklist table: $e');
+      }
       return false;
     }
   }
@@ -203,20 +228,28 @@ class PickListService {
   /// Initialize picklists (load from local DB)
   Future<void> initializePickLists() async {
     try {
-      print('🚀 Initializing picklists from local DB...');
+      if (kDebugMode) {
+        print('🚀 Initializing picklists from local DB...');
+      }
 
       final picklists = await _databaseService.getAllPickListsGrouped();
       _picklistsController.add(picklists);
 
       final count = await _databaseService.getPickListCount();
-      print('✅ Loaded $count picklists from local DB');
+      if (kDebugMode) {
+        print('✅ Loaded $count picklists from local DB');
+      }
 
       // Check if sync is needed
       if (await isSyncNeeded()) {
-        print('📦 PickList sync recommended (24h+ since last sync)');
+        if (kDebugMode) {
+          print('📦 PickList sync recommended (24h+ since last sync)');
+        }
       }
     } catch (e) {
-      print('❌ Error initializing picklists: $e');
+      if (kDebugMode) {
+        print('❌ Error initializing picklists: $e');
+      }
     }
   }
 

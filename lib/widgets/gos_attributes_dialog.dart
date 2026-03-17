@@ -1,7 +1,7 @@
-import 'dart:convert';
+﻿import 'dart:convert';
+import 'package:flutter/foundation.dart';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'dart:io';
@@ -58,7 +58,7 @@ class _GOSAttributesDialogState extends State<GOSAttributesDialog> {
   late String? _voltageClass;
 
   // ✅ Store display values immediately when dropdown is selected
-  late Map<String, String> _dropdownDisplayValues = {
+  late final Map<String, String> _dropdownDisplayValues = {
     'MAKE': '',
     'GOS_STATUS': '',
     'TYPE_OF_ISOLATOR': '',
@@ -160,19 +160,17 @@ class _GOSAttributesDialogState extends State<GOSAttributesDialog> {
 
   /// ✅ Load existing photos from marker data
   void _loadExistingPhotos() {
-    if (widget.markerData.photos != null &&
-        widget.markerData.photos!.isNotEmpty) {
+    if (widget.markerData.photos.isNotEmpty) {
       try {
-        final base64Photos = widget.markerData.photos!;
-        print('📸 Loading ${base64Photos.length} photos from DB...');
+        final base64Photos = widget.markerData.photos;
+        if (kDebugMode) {
+          print('📸 Loading ${base64Photos.length} photos from DB...');
+        }
 
         setState(() {
           _gosPhotos = base64Photos.map((photoMap) {
-            final base64Data =
-            photoMap is Map ? photoMap['base64Data'] as String? : null;
-            final fileType = photoMap is Map
-                ? (photoMap['fileType'] as String? ?? 'jpg')
-                : 'jpg';
+            final base64Data = photoMap['base64Data'] as String?;
+            final fileType = photoMap['fileType'] as String? ?? 'jpg';
 
             if (base64Data == null || base64Data.isEmpty) return null;
 
@@ -183,15 +181,21 @@ class _GOSAttributesDialogState extends State<GOSAttributesDialog> {
               tempFile.writeAsBytesSync(bytes);
               return tempFile;
             } catch (e) {
-              print('⚠️ Error creating temp file: $e');
+              if (kDebugMode) {
+                print('⚠️ Error creating temp file: $e');
+              }
               return null;
             }
           }).whereType<File>().toList();
         });
 
-        print('✅ Loaded ${_gosPhotos.length} photos from Base64');
+        if (kDebugMode) {
+          print('✅ Loaded ${_gosPhotos.length} photos from Base64');
+        }
       } catch (e) {
-        print('❌ Error loading photos: $e');
+        if (kDebugMode) {
+          print('❌ Error loading photos: $e');
+        }
       }
     }
   }
@@ -202,7 +206,9 @@ class _GOSAttributesDialogState extends State<GOSAttributesDialog> {
       final bytes = await file.readAsBytes();
       return base64Encode(bytes);
     } catch (e) {
-      print('❌ Error converting file to Base64: $e');
+      if (kDebugMode) {
+        print('❌ Error converting file to Base64: $e');
+      }
       return '';
     }
   }
@@ -221,11 +227,15 @@ class _GOSAttributesDialogState extends State<GOSAttributesDialog> {
       final file = _gosPhotos[i];
       final fileSize = await file.length();
 
-      print('📸 Converting photo ${i + 1}/${_gosPhotos.length}...');
+      if (kDebugMode) {
+        print('📸 Converting photo ${i + 1}/${_gosPhotos.length}...');
+      }
       final base64String = await _fileToBase64(file);
 
       if (base64String.isEmpty) {
-        print('⚠️ Skipped empty photo at index $i');
+        if (kDebugMode) {
+          print('⚠️ Skipped empty photo at index $i');
+        }
         continue;
       }
 
@@ -237,8 +247,10 @@ class _GOSAttributesDialogState extends State<GOSAttributesDialog> {
         'sequence': i + 1,
       });
 
-      print(
-          '✅ Photo ${i + 1} converted: ${(fileSize / 1024 / 1024).toStringAsFixed(2)} MB');
+      if (kDebugMode) {
+        print(
+            '✅ Photo ${i + 1} converted: ${(fileSize / 1024 / 1024).toStringAsFixed(2)} MB');
+      }
     }
 
     return photoDataList;
@@ -248,7 +260,9 @@ class _GOSAttributesDialogState extends State<GOSAttributesDialog> {
   Future<void> _loadPickListOptions() async {
     try {
       setState(() => _isLoadingDropdowns = true);
-      print('📦 Loading picklist options from OFFLINE DB for GOS...');
+      if (kDebugMode) {
+        print('📦 Loading picklist options from OFFLINE DB for GOS...');
+      }
 
       final fields = {
         'MAKE': 'MAKE',
@@ -273,14 +287,22 @@ class _GOSAttributesDialogState extends State<GOSAttributesDialog> {
           await _picklistService.getVidToValueMap('GOS', field);
           vidMaps[field] = vidMap;
 
-          print('✅ Loaded $field: ${fieldItems.length} items from offline DB');
+          if (kDebugMode) {
+            print('✅ Loaded $field: ${fieldItems.length} items from offline DB');
+          }
 
-          print('   VID → Display mapping for $field:');
+          if (kDebugMode) {
+            print('   VID → Display mapping for $field:');
+          }
           vidMap.forEach((vid, display) {
-            print('     VID=$vid → Display=$display');
+            if (kDebugMode) {
+              print('     VID=$vid → Display=$display');
+            }
           });
         } catch (e) {
-          print('⚠️ Error loading $field from offline DB: $e');
+          if (kDebugMode) {
+            print('⚠️ Error loading $field from offline DB: $e');
+          }
           items[field] = [];
           vidMaps[field] = {};
         }
@@ -295,9 +317,13 @@ class _GOSAttributesDialogState extends State<GOSAttributesDialog> {
         });
       }
 
-      print('✅ All picklist options loaded from offline DB for GOS');
+      if (kDebugMode) {
+        print('✅ All picklist options loaded from offline DB for GOS');
+      }
     } catch (e) {
-      print('❌ Error loading picklist options: $e');
+      if (kDebugMode) {
+        print('❌ Error loading picklist options: $e');
+      }
       if (mounted) {
         setState(() => _isLoadingDropdowns = false);
       }
@@ -310,23 +336,33 @@ class _GOSAttributesDialogState extends State<GOSAttributesDialog> {
 
     final vidMap = _vidToValueMaps[fieldName] ?? {};
 
-    print('🔍 Looking up: $fieldName = "$displayValue"');
-    print('   Available VIDs: ${vidMap.keys.toList()}');
+    if (kDebugMode) {
+      print('🔍 Looking up: $fieldName = "$displayValue"');
+    }
+    if (kDebugMode) {
+      print('   Available VIDs: ${vidMap.keys.toList()}');
+    }
 
     for (var entry in vidMap.entries) {
       if (entry.value == displayValue) {
-        print('   ✅ Found: VID = ${entry.key}');
+        if (kDebugMode) {
+          print('   ✅ Found: VID = ${entry.key}');
+        }
         return entry.key;
       }
     }
 
-    print('   ❌ Not found');
+    if (kDebugMode) {
+      print('   ❌ Not found');
+    }
     return null;
   }
 
   /// ✅ FIXED: Restore saved values using VID lookup (same as Tower)
   void _restoreSavedDropdownValues() {
-    print('🔄 Restoring saved dropdown values...');
+    if (kDebugMode) {
+      print('🔄 Restoring saved dropdown values...');
+    }
 
     final savedMake = widget.markerData.attributes?['MAKE'];
     final savedGosStatus = widget.markerData.attributes?['GOS_STATUS'];
@@ -339,14 +375,30 @@ class _GOSAttributesDialogState extends State<GOSAttributesDialog> {
     widget.markerData.attributes?['IS_EARTH_SWITCH_PROVIDED'];
     final savedVoltageClass = widget.markerData.attributes?['VOLTAGE_CLASS'];
 
-    print('📥 Saved display values:');
-    print('   VOLTAGE_CLASS: "$savedVoltageClass"');
-    print('   MAKE: "$savedMake"');
-    print('   GOS_STATUS: "$savedGosStatus"');
-    print('   TYPE_OF_ISOLATOR: "$savedTypeOfIsolator"');
-    print('   INOUTSERVICE: "$savedInOutService"');
-    print('   OPERATING_MECHANISM: "$savedOperatingMechanism"');
-    print('   IS_EARTH_SWITCH_PROVIDED: "$savedIsEarthSwitchProvided"');
+    if (kDebugMode) {
+      print('📥 Saved display values:');
+    }
+    if (kDebugMode) {
+      print('   VOLTAGE_CLASS: "$savedVoltageClass"');
+    }
+    if (kDebugMode) {
+      print('   MAKE: "$savedMake"');
+    }
+    if (kDebugMode) {
+      print('   GOS_STATUS: "$savedGosStatus"');
+    }
+    if (kDebugMode) {
+      print('   TYPE_OF_ISOLATOR: "$savedTypeOfIsolator"');
+    }
+    if (kDebugMode) {
+      print('   INOUTSERVICE: "$savedInOutService"');
+    }
+    if (kDebugMode) {
+      print('   OPERATING_MECHANISM: "$savedOperatingMechanism"');
+    }
+    if (kDebugMode) {
+      print('   IS_EARTH_SWITCH_PROVIDED: "$savedIsEarthSwitchProvided"');
+    }
 
     // ✅ CONVERT DISPLAY VALUE → VID for dropdown matching (same as Tower)
     _voltageClass = _getVidFromDisplayValue('VOLTAGE_CLASS', savedVoltageClass);
@@ -361,14 +413,30 @@ class _GOSAttributesDialogState extends State<GOSAttributesDialog> {
     _isEarthSwitchProvided = _getVidFromDisplayValue(
         'IS_EARTH_SWITCH_PROVIDED', savedIsEarthSwitchProvided);
 
-    print('✅ Restored VIDs:');
-    print('   _voltageClass = $_voltageClass');
-    print('   _make = $_make');
-    print('   _gosStatus = $_gosStatus');
-    print('   _typeOfIsolator = $_typeOfIsolator');
-    print('   _inOutService = $_inOutService');
-    print('   _operatingMechanism = $_operatingMechanism');
-    print('   _isEarthSwitchProvided = $_isEarthSwitchProvided');
+    if (kDebugMode) {
+      print('✅ Restored VIDs:');
+    }
+    if (kDebugMode) {
+      print('   _voltageClass = $_voltageClass');
+    }
+    if (kDebugMode) {
+      print('   _make = $_make');
+    }
+    if (kDebugMode) {
+      print('   _gosStatus = $_gosStatus');
+    }
+    if (kDebugMode) {
+      print('   _typeOfIsolator = $_typeOfIsolator');
+    }
+    if (kDebugMode) {
+      print('   _inOutService = $_inOutService');
+    }
+    if (kDebugMode) {
+      print('   _operatingMechanism = $_operatingMechanism');
+    }
+    if (kDebugMode) {
+      print('   _isEarthSwitchProvided = $_isEarthSwitchProvided');
+    }
 
     // ✅ Restore display values for reference (used when saving)
     _dropdownDisplayValues['VOLTAGE_CLASS'] = savedVoltageClass ?? '';
@@ -381,28 +449,44 @@ class _GOSAttributesDialogState extends State<GOSAttributesDialog> {
     _dropdownDisplayValues['IS_EARTH_SWITCH_PROVIDED'] =
         savedIsEarthSwitchProvided ?? '';
 
-    print('📝 Display values for reference:');
+    if (kDebugMode) {
+      print('📝 Display values for reference:');
+    }
     _dropdownDisplayValues.forEach((key, value) {
-      print('   $key: "$value"');
+      if (kDebugMode) {
+        print('   $key: "$value"');
+      }
     });
 
-    print('✅ Restoration complete');
+    if (kDebugMode) {
+      print('✅ Restoration complete');
+    }
   }
 
   String _getDisplayValue(String fieldName, String? vid) {
     if (vid == null || vid.isEmpty) {
-      print('⚠️ _getDisplayValue($fieldName, null/empty) → returning empty');
+      if (kDebugMode) {
+        print('⚠️ _getDisplayValue($fieldName, null/empty) → returning empty');
+      }
       return '';
     }
 
     final vidMap = _vidToValueMaps[fieldName] ?? {};
 
-    print('🔍 _getDisplayValue($fieldName, "$vid"):');
-    print('   vidMap keys: ${vidMap.keys.toList()}');
-    print('   vidMap value for "$vid": ${vidMap[vid]}');
+    if (kDebugMode) {
+      print('🔍 _getDisplayValue($fieldName, "$vid"):');
+    }
+    if (kDebugMode) {
+      print('   vidMap keys: ${vidMap.keys.toList()}');
+    }
+    if (kDebugMode) {
+      print('   vidMap value for "$vid": ${vidMap[vid]}');
+    }
 
     final result = vidMap[vid] ?? vid;
-    print('   Returning: "$result"');
+    if (kDebugMode) {
+      print('   Returning: "$result"');
+    }
 
     return result;
   }
@@ -433,7 +517,9 @@ class _GOSAttributesDialogState extends State<GOSAttributesDialog> {
         }
       }
     } catch (e) {
-      print('❌ Error: $e');
+      if (kDebugMode) {
+        print('❌ Error: $e');
+      }
     } finally {
       if (mounted) {
         setState(() => _isLoadingPhotos = false);
@@ -454,7 +540,9 @@ class _GOSAttributesDialogState extends State<GOSAttributesDialog> {
         for (var image in images) {
           final persistentPath =
           await _copyPhotoToPersistentStorage(File(image.path));
-          print('  ✅ Saved: $persistentPath');
+          if (kDebugMode) {
+            print('  ✅ Saved: $persistentPath');
+          }
           persistentPhotos.add(File(persistentPath));
         }
 
@@ -472,7 +560,9 @@ class _GOSAttributesDialogState extends State<GOSAttributesDialog> {
         }
       }
     } catch (e) {
-      print('❌ Error: $e');
+      if (kDebugMode) {
+        print('❌ Error: $e');
+      }
     } finally {
       if (mounted) {
         setState(() => _isLoadingPhotos = false);
@@ -570,21 +660,41 @@ class _GOSAttributesDialogState extends State<GOSAttributesDialog> {
     setState(() => _isLoading = true);
 
     try {
-      print('');
-      print('═════════════════════════════════════════');
-      print('💾 SAVING GOS ATTRIBUTES');
-      print('═════════════════════════════════════════');
+      if (kDebugMode) {
+        print('');
+      }
+      if (kDebugMode) {
+        print('═════════════════════════════════════════');
+      }
+      if (kDebugMode) {
+        print('💾 SAVING GOS ATTRIBUTES');
+      }
+      if (kDebugMode) {
+        print('═════════════════════════════════════════');
+      }
 
-      print('');
-      print('🔍 Dropdown display values:');
+      if (kDebugMode) {
+        print('');
+      }
+      if (kDebugMode) {
+        print('🔍 Dropdown display values:');
+      }
       _dropdownDisplayValues.forEach((key, value) {
-        print('   $key = "$value"');
+        if (kDebugMode) {
+          print('   $key = "$value"');
+        }
       });
 
-      print('');
-      print('🔄 Converting ${_gosPhotos.length} photos to Base64...');
+      if (kDebugMode) {
+        print('');
+      }
+      if (kDebugMode) {
+        print('🔄 Converting ${_gosPhotos.length} photos to Base64...');
+      }
       final photoDataList = await _convertPhotosToBase64();
-      print('✅ Converted ${photoDataList.length} photos');
+      if (kDebugMode) {
+        print('✅ Converted ${photoDataList.length} photos');
+      }
 
       final attributes = {
         'STATION_CODE': _stationCodeController.text,
@@ -620,8 +730,12 @@ class _GOSAttributesDialogState extends State<GOSAttributesDialog> {
         'SOURCE_ID': _sourceIdController.text,
       };
 
-      print('');
-      print('✅ Final attributes to be saved:');
+      if (kDebugMode) {
+        print('');
+      }
+      if (kDebugMode) {
+        print('✅ Final attributes to be saved:');
+      }
       attributes.forEach((key, value) {
         if (key.contains('VOLTAGE') ||
             key.contains('MAKE') ||
@@ -630,7 +744,9 @@ class _GOSAttributesDialogState extends State<GOSAttributesDialog> {
             key.contains('SERVICE') ||
             key.contains('MECHANISM') ||
             key.contains('EARTH')) {
-          print('   $key = "$value"');
+          if (kDebugMode) {
+            print('   $key = "$value"');
+          }
         }
       });
 
@@ -645,13 +761,23 @@ class _GOSAttributesDialogState extends State<GOSAttributesDialog> {
         isSynced: false,
       );
 
-      print('');
-      print('💾 Saving to database...');
+      if (kDebugMode) {
+        print('');
+      }
+      if (kDebugMode) {
+        print('💾 Saving to database...');
+      }
       await _databaseService.updateMarker(updatedMarker);
 
-      print('✅ Successfully saved to database!');
-      print('═════════════════════════════════════════');
-      print('');
+      if (kDebugMode) {
+        print('✅ Successfully saved to database!');
+      }
+      if (kDebugMode) {
+        print('═════════════════════════════════════════');
+      }
+      if (kDebugMode) {
+        print('');
+      }
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -666,8 +792,12 @@ class _GOSAttributesDialogState extends State<GOSAttributesDialog> {
         Navigator.pop(context);
       }
     } catch (e) {
-      print('❌ Error saving attributes: $e');
-      print('❌ Stack trace: ${e.toString()}');
+      if (kDebugMode) {
+        print('❌ Error saving attributes: $e');
+      }
+      if (kDebugMode) {
+        print('❌ Stack trace: ${e.toString()}');
+      }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -702,7 +832,9 @@ class _GOSAttributesDialogState extends State<GOSAttributesDialog> {
         widget.onRemove();
       }
     } catch (e) {
-      print('❌ Error deleting marker: $e');
+      if (kDebugMode) {
+        print('❌ Error deleting marker: $e');
+      }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -873,8 +1005,10 @@ class _GOSAttributesDialogState extends State<GOSAttributesDialog> {
                         _voltageClass = value;
                         _dropdownDisplayValues['VOLTAGE_CLASS'] = displayValue;
                       });
-                      print(
-                          '✅ VOLTAGE_CLASS: VID=$value → Display=$displayValue');
+                      if (kDebugMode) {
+                        print(
+                            '✅ VOLTAGE_CLASS: VID=$value → Display=$displayValue');
+                      }
                     }
                   },
                   validator: (value) =>
@@ -911,8 +1045,10 @@ class _GOSAttributesDialogState extends State<GOSAttributesDialog> {
                         _dropdownDisplayValues['TYPE_OF_ISOLATOR'] =
                             displayValue;
                       });
-                      print(
-                          '✅ TYPE_OF_ISOLATOR: VID=$value → Display=$displayValue');
+                      if (kDebugMode) {
+                        print(
+                            '✅ TYPE_OF_ISOLATOR: VID=$value → Display=$displayValue');
+                      }
                     }
                   },
                 ),
@@ -947,8 +1083,10 @@ class _GOSAttributesDialogState extends State<GOSAttributesDialog> {
                         _dropdownDisplayValues['IS_EARTH_SWITCH_PROVIDED'] =
                             displayValue;
                       });
-                      print(
-                          '✅ IS_EARTH_SWITCH_PROVIDED: VID=$value → Display=$displayValue');
+                      if (kDebugMode) {
+                        print(
+                            '✅ IS_EARTH_SWITCH_PROVIDED: VID=$value → Display=$displayValue');
+                      }
                     }
                   },
                 ),
@@ -992,7 +1130,9 @@ class _GOSAttributesDialogState extends State<GOSAttributesDialog> {
                         _make = value;
                         _dropdownDisplayValues['MAKE'] = displayValue;
                       });
-                      print('✅ MAKE: VID=$value → Display=$displayValue');
+                      if (kDebugMode) {
+                        print('✅ MAKE: VID=$value → Display=$displayValue');
+                      }
                     }
                   },
                   validator: (value) =>
@@ -1136,8 +1276,10 @@ class _GOSAttributesDialogState extends State<GOSAttributesDialog> {
                         _dropdownDisplayValues['OPERATING_MECHANISM'] =
                             displayValue;
                       });
-                      print(
-                          '✅ OPERATING_MECHANISM: VID=$value → Display=$displayValue');
+                      if (kDebugMode) {
+                        print(
+                            '✅ OPERATING_MECHANISM: VID=$value → Display=$displayValue');
+                      }
                     }
                   },
                 ),
@@ -1182,8 +1324,10 @@ class _GOSAttributesDialogState extends State<GOSAttributesDialog> {
                         _gosStatus = value;
                         _dropdownDisplayValues['GOS_STATUS'] = displayValue;
                       });
-                      print(
-                          '✅ GOS_STATUS: VID=$value → Display=$displayValue');
+                      if (kDebugMode) {
+                        print(
+                            '✅ GOS_STATUS: VID=$value → Display=$displayValue');
+                      }
                     }
                   },
                 ),
@@ -1217,8 +1361,10 @@ class _GOSAttributesDialogState extends State<GOSAttributesDialog> {
                         _inOutService = value;
                         _dropdownDisplayValues['INOUTSERVICE'] = displayValue;
                       });
-                      print(
-                          '✅ INOUTSERVICE: VID=$value → Display=$displayValue');
+                      if (kDebugMode) {
+                        print(
+                            '✅ INOUTSERVICE: VID=$value → Display=$displayValue');
+                      }
                     }
                   },
                 ),

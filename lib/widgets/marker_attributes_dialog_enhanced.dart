@@ -22,7 +22,7 @@ class _MarkerAttributesDialogState extends State<MarkerAttributesDialog> {
   final DatabaseService _databaseService = DatabaseService();
   final ApiService _apiService = ApiService();
   bool _isLoading = false;
-  Map<String, String> _validationErrors = {};
+  final Map<String, String> _validationErrors = {};
 
   // Tower attributes (10 total - ALL MANDATORY)
   final List<String> _towerAttributes = [
@@ -272,9 +272,9 @@ class _MarkerAttributesDialogState extends State<MarkerAttributesDialog> {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text(
+                      const Text(
                         'All fields are mandatory *',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           color: Colors.yellow,
                           fontWeight: FontWeight.bold,

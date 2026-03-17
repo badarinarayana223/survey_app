@@ -1,4 +1,5 @@
-import 'dart:convert';
+﻿import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -157,24 +158,32 @@ class TransmissionLineData {
     if ((lineName ?? '').isEmpty) errors.add('Line Name is required *');
     if ((lineCode ?? '').isEmpty) errors.add('Line Code is required *');
     if ((voltageClass ?? '').isEmpty) errors.add('Voltage Class is required *');
-    if ((insulatorType ?? '').isEmpty)
+    if ((insulatorType ?? '').isEmpty) {
       errors.add('Insulator Type is required *');
+    }
     if ((noOfString ?? '').isEmpty) errors.add('No of Strings is required *');
-    if ((noOfInsulatorPerString ?? '').isEmpty)
+    if ((noOfInsulatorPerString ?? '').isEmpty) {
       errors.add('No of Insulators per String is required *');
-    if ((insulatorMake ?? '').isEmpty)
+    }
+    if ((insulatorMake ?? '').isEmpty) {
       errors.add('Insulator Make is required *');
-    if ((insulatorStrength ?? '').isEmpty)
+    }
+    if ((insulatorStrength ?? '').isEmpty) {
       errors.add('Insulator Strength is required *');
-    if ((typeOfConductor ?? '').isEmpty)
+    }
+    if ((typeOfConductor ?? '').isEmpty) {
       errors.add('Type of Conductor is required *');
-    if ((conductorMaterial ?? '').isEmpty)
+    }
+    if ((conductorMaterial ?? '').isEmpty) {
       errors.add('Conductor Material is required *');
-    if ((realShareOfTower ?? '').isEmpty)
+    }
+    if ((realShareOfTower ?? '').isEmpty) {
       errors.add('Real Share of Tower is required *');
+    }
     if ((bundlingType ?? '').isEmpty) errors.add('Bundling Type is required *');
-    if ((spanLineType ?? '').isEmpty)
+    if ((spanLineType ?? '').isEmpty) {
       errors.add('Span Line Type is required *');
+    }
     if ((length ?? '').isEmpty) errors.add('Length is required *');
     if ((lengthUnit ?? '').isEmpty) errors.add('Length Unit is required *');
     if ((phase ?? '').isEmpty) errors.add('Phase is required *');
@@ -185,8 +194,9 @@ class TransmissionLineData {
     if ((zeroR ?? '').isEmpty) errors.add('ZERO_R is required *');
     if ((zeroY ?? '').isEmpty) errors.add('ZERO_Y is required *');
     if ((ownership ?? '').isEmpty) errors.add('Ownership is required *');
-    if ((inOutService ?? '').isEmpty)
+    if ((inOutService ?? '').isEmpty) {
       errors.add('In/Out Service is required *');
+    }
     return errors;
   }
 
@@ -254,7 +264,7 @@ class _TransmissionLineFormState extends State<TransmissionLineForm> {
   // ✅ NEW: VID-TO-DISPLAY-VALUE MAPS
   late Map<String, Map<String, String>> _vidToValueMaps = {};
 
-  late Map<String, String> _dropdownDisplayValues = {
+  late final Map<String, String> _dropdownDisplayValues = {
     'VOLTAGE_CLASS': '',
     'INSULATOR_TYPE': '',
     'INSULATOR_STRENGTH': '',
@@ -336,18 +346,26 @@ class _TransmissionLineFormState extends State<TransmissionLineForm> {
 
     final vidMap = _vidToValueMaps[fieldName] ?? {};
 
-    print('🔍 Looking up: $fieldName = "$displayValue"');
-    print('   Available VIDs: ${vidMap.keys.toList()}');
+    if (kDebugMode) {
+      print('🔍 Looking up: $fieldName = "$displayValue"');
+    }
+    if (kDebugMode) {
+      print('   Available VIDs: ${vidMap.keys.toList()}');
+    }
 
     // Find the VID that matches this display value
     for (var entry in vidMap.entries) {
       if (entry.value == displayValue) {
-        print('   ✅ Found: VID = ${entry.key}');
+        if (kDebugMode) {
+          print('   ✅ Found: VID = ${entry.key}');
+        }
         return entry.key; // Return the VID
       }
     }
 
-    print('   ❌ Not found');
+    if (kDebugMode) {
+      print('   ❌ Not found');
+    }
     return null;
   }
 
@@ -355,8 +373,10 @@ class _TransmissionLineFormState extends State<TransmissionLineForm> {
   Future<void> _loadPickListOptions() async {
     try {
       setState(() => _isLoadingDropdowns = true);
-      print(
-          '📦 [Circuit ${widget.circuitNumber}] Loading TRANSMISSION_LINE picklists...');
+      if (kDebugMode) {
+        print(
+            '📦 [Circuit ${widget.circuitNumber}] Loading TRANSMISSION_LINE picklists...');
+      }
 
       // ✅ 10 DROPDOWN FIELDS ONLY (Phase and Length Unit are TEXT)
       final fields = {
@@ -386,9 +406,13 @@ class _TransmissionLineFormState extends State<TransmissionLineForm> {
               await _picklistService.getVidToValueMap('TLINE', field);
           vidMaps[field] = vidMap;
 
-          print('   ✅ $field: ${fieldItems.length} options');
+          if (kDebugMode) {
+            print('   ✅ $field: ${fieldItems.length} options');
+          }
         } catch (e) {
-          print('   ⚠️ Error loading $field: $e');
+          if (kDebugMode) {
+            print('   ⚠️ Error loading $field: $e');
+          }
           items[field] = [];
           vidMaps[field] = {}; // ✅ NEW: Empty map if error
         }
@@ -403,9 +427,13 @@ class _TransmissionLineFormState extends State<TransmissionLineForm> {
         });
       }
 
-      print('✅ Circuit ${widget.circuitNumber} - All 10 picklists loaded');
+      if (kDebugMode) {
+        print('✅ Circuit ${widget.circuitNumber} - All 10 picklists loaded');
+      }
     } catch (e) {
-      print('❌ Error loading picklists: $e');
+      if (kDebugMode) {
+        print('❌ Error loading picklists: $e');
+      }
       if (mounted) {
         setState(() => _isLoadingDropdowns = false);
       }
@@ -425,8 +453,10 @@ class _TransmissionLineFormState extends State<TransmissionLineForm> {
   /// ✅ NEW: Restore saved display values
   void _restoreSavedDropdownValues() {
     try {
-      print(
-          '🔄 [Circuit ${widget.circuitNumber}] Restoring saved dropdown values...');
+      if (kDebugMode) {
+        print(
+            '🔄 [Circuit ${widget.circuitNumber}] Restoring saved dropdown values...');
+      }
 
       // Get saved DISPLAY values from transmission line data
       final savedVoltageClass = widget.transmissionLine.voltageClass;
@@ -440,12 +470,20 @@ class _TransmissionLineFormState extends State<TransmissionLineForm> {
       final savedOwnership = widget.transmissionLine.ownership;
       final savedInOutService = widget.transmissionLine.inOutService;
 
-      print('   📥 Saved display values:');
-      print('   VoltageClass: "$savedVoltageClass"');
-      print('   InsulatorType: "$savedInsulatorType"');
+      if (kDebugMode) {
+        print('   📥 Saved display values:');
+      }
+      if (kDebugMode) {
+        print('   VoltageClass: "$savedVoltageClass"');
+      }
+      if (kDebugMode) {
+        print('   InsulatorType: "$savedInsulatorType"');
+      }
 
       // ✅ CONVERT DISPLAY VALUE → VID for dropdown matching
-      print('   🔄 Converting display text to VIDs:');
+      if (kDebugMode) {
+        print('   🔄 Converting display text to VIDs:');
+      }
       _selectedVoltageClass =
           _getVidFromDisplayValue('VOLTAGE_CLASS', savedVoltageClass);
       _selectedInsulatorType =
@@ -466,10 +504,18 @@ class _TransmissionLineFormState extends State<TransmissionLineForm> {
       _selectedInOutService =
           _getVidFromDisplayValue('INOUTSERVICE', savedInOutService);
 
-      print('');
-      print('   ✅ Restored VIDs:');
-      print('   _selectedVoltageClass = $_selectedVoltageClass');
-      print('   _selectedInsulatorType = $_selectedInsulatorType');
+      if (kDebugMode) {
+        print('');
+      }
+      if (kDebugMode) {
+        print('   ✅ Restored VIDs:');
+      }
+      if (kDebugMode) {
+        print('   _selectedVoltageClass = $_selectedVoltageClass');
+      }
+      if (kDebugMode) {
+        print('   _selectedInsulatorType = $_selectedInsulatorType');
+      }
 
       // Store display values for reference
       _dropdownDisplayValues['VOLTAGE_CLASS'] = savedVoltageClass ?? '';
@@ -485,14 +531,22 @@ class _TransmissionLineFormState extends State<TransmissionLineForm> {
       _dropdownDisplayValues['OWNERSHIP'] = savedOwnership ?? '';
       _dropdownDisplayValues['INOUTSERVICE'] = savedInOutService ?? '';
 
-      print('   📝 Display values for reference:');
+      if (kDebugMode) {
+        print('   📝 Display values for reference:');
+      }
       _dropdownDisplayValues.forEach((key, value) {
-        print('   $key: "$value"');
+        if (kDebugMode) {
+          print('   $key: "$value"');
+        }
       });
 
-      print('   ✅ Restoration complete');
+      if (kDebugMode) {
+        print('   ✅ Restoration complete');
+      }
     } catch (e) {
-      print('   ⚠️ Error restoring values: $e');
+      if (kDebugMode) {
+        print('   ⚠️ Error restoring values: $e');
+      }
     }
   }
 
@@ -589,7 +643,9 @@ class _TransmissionLineFormState extends State<TransmissionLineForm> {
             _updateTransmissionLineData();
           });
 
-          print('✅ [$label] VID=$newValue → Display=$displayValue');
+          if (kDebugMode) {
+            print('✅ [$label] VID=$newValue → Display=$displayValue');
+          }
         }
       },
       validator: (val) => (val == null || val.isEmpty) ? 'Required' : null,
@@ -901,7 +957,7 @@ class _TransmissionLineFormState extends State<TransmissionLineForm> {
           const SizedBox(height: 10),
           TextField(
             controller: _lengthController,
-            keyboardType: TextInputType.numberWithOptions(decimal: true),
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
             onChanged: (_) => setState(() => _updateTransmissionLineData()),
             style: const TextStyle(
               color: Colors.black,
@@ -949,7 +1005,7 @@ class _TransmissionLineFormState extends State<TransmissionLineForm> {
           const SizedBox(height: 16),
 
           // POSITION DATA
-          Text('Position Data - Power System (All Required *)',
+          const Text('Position Data - Power System (All Required *)',
               style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
@@ -964,7 +1020,7 @@ class _TransmissionLineFormState extends State<TransmissionLineForm> {
                     color: Colors.black,
                     fontSize: 14,
                   ),
-                  keyboardType: TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   onChanged: (_) =>
                       setState(() => _updateTransmissionLineData()),
                   decoration: InputDecoration(
@@ -991,7 +1047,7 @@ class _TransmissionLineFormState extends State<TransmissionLineForm> {
                     color: Colors.black,
                     fontSize: 14,
                   ),
-                  keyboardType: TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   onChanged: (_) =>
                       setState(() => _updateTransmissionLineData()),
                   decoration: InputDecoration(
@@ -1018,7 +1074,7 @@ class _TransmissionLineFormState extends State<TransmissionLineForm> {
                     color: Colors.black,
                     fontSize: 14,
                   ),
-                  keyboardType: TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   onChanged: (_) =>
                       setState(() => _updateTransmissionLineData()),
                   decoration: InputDecoration(
@@ -1048,7 +1104,7 @@ class _TransmissionLineFormState extends State<TransmissionLineForm> {
                     color: Colors.black,
                     fontSize: 14,
                   ),
-                  keyboardType: TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   onChanged: (_) =>
                       setState(() => _updateTransmissionLineData()),
                   decoration: InputDecoration(
@@ -1075,7 +1131,7 @@ class _TransmissionLineFormState extends State<TransmissionLineForm> {
                     color: Colors.black,
                     fontSize: 14,
                   ),
-                  keyboardType: TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   onChanged: (_) =>
                       setState(() => _updateTransmissionLineData()),
                   decoration: InputDecoration(
@@ -1102,7 +1158,7 @@ class _TransmissionLineFormState extends State<TransmissionLineForm> {
                     color: Colors.black,
                     fontSize: 14,
                   ),
-                  keyboardType: TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
                   onChanged: (_) =>
                       setState(() => _updateTransmissionLineData()),
                   decoration: InputDecoration(
@@ -1295,7 +1351,7 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
   late String? _towerConfig;
   late String? _towerDesign;
 
-  late Map<String, String> _dropdownDisplayValues = {
+  late final Map<String, String> _dropdownDisplayValues = {
     'VOLTAGE_CLASS': '',
     'TOWERCONFIGURATION': '',
     'TOWERDESIGNCODE': '',
@@ -1341,16 +1397,20 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
       final circuitsData =
           widget.markerData.attributes?['TRANSMISSION_LINES'] as List?;
       if (circuitsData != null && circuitsData.isNotEmpty) {
-        _transmissionLines = (circuitsData as List)
+        _transmissionLines = (circuitsData)
             .map((item) =>
                 TransmissionLineData.fromMap(item as Map<String, dynamic>))
             .toList();
         _numberOfCircuits = _transmissionLines.length;
-        print(
-            '✅ Loaded ${_transmissionLines.length} existing transmission lines');
+        if (kDebugMode) {
+          print(
+              '✅ Loaded ${_transmissionLines.length} existing transmission lines');
+        }
       }
     } catch (e) {
-      print('⚠️ Error loading transmission lines: $e');
+      if (kDebugMode) {
+        print('⚠️ Error loading transmission lines: $e');
+      }
     }
   }
 
@@ -1376,13 +1436,17 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
       _numberOfCircuits = newCount;
     });
 
-    print('✅ Updated circuits to: $_numberOfCircuits');
+    if (kDebugMode) {
+      print('✅ Updated circuits to: $_numberOfCircuits');
+    }
   }
 
   Future<void> _loadPickListOptions() async {
     try {
       setState(() => _isLoadingDropdowns = true);
-      print('📦 Loading picklist options from OFFLINE DB (Tower)...');
+      if (kDebugMode) {
+        print('📦 Loading picklist options from OFFLINE DB (Tower)...');
+      }
 
       final fields = {
         'VOLTAGE_CLASS': 'VOLTAGE_CLASS',
@@ -1409,9 +1473,13 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
               await _picklistService.getVidToValueMap('TOWER', field);
           vidMaps[field] = vidMap;
 
-          print('✅ Loaded $field: ${fieldItems.length} items from offline DB');
+          if (kDebugMode) {
+            print('✅ Loaded $field: ${fieldItems.length} items from offline DB');
+          }
         } catch (e) {
-          print('⚠️ Error loading $field from offline DB: $e');
+          if (kDebugMode) {
+            print('⚠️ Error loading $field from offline DB: $e');
+          }
           items[field] = [];
           vidMaps[field] = {};
         }
@@ -1426,9 +1494,13 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
         });
       }
 
-      print('✅ All picklist options loaded from offline DB');
+      if (kDebugMode) {
+        print('✅ All picklist options loaded from offline DB');
+      }
     } catch (e) {
-      print('❌ Error loading picklist options: $e');
+      if (kDebugMode) {
+        print('❌ Error loading picklist options: $e');
+      }
       if (mounted) {
         setState(() => _isLoadingDropdowns = false);
       }
@@ -1442,24 +1514,36 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
 
     final vidMap = _vidToValueMaps[fieldName] ?? {};
 
-    print('🔍 Looking up: $fieldName = "$displayValue"');
-    print('   Available VIDs: ${vidMap.keys.toList()}');
+    if (kDebugMode) {
+      print('🔍 Looking up: $fieldName = "$displayValue"');
+    }
+    if (kDebugMode) {
+      print('   Available VIDs: ${vidMap.keys.toList()}');
+    }
 
     // Find the VID that matches this display value
     for (var entry in vidMap.entries) {
       if (entry.value == displayValue) {
-        print('   ✅ Found: VID = ${entry.key}');
+        if (kDebugMode) {
+          print('   ✅ Found: VID = ${entry.key}');
+        }
         return entry.key; // Return the VID
       }
     }
 
-    print('   ❌ Not found');
+    if (kDebugMode) {
+      print('   ❌ Not found');
+    }
     return null;
   }
 
   void _restoreSavedDropdownValues() {
-    print('🔄 Restoring saved dropdown values...');
-    print('');
+    if (kDebugMode) {
+      print('🔄 Restoring saved dropdown values...');
+    }
+    if (kDebugMode) {
+      print('');
+    }
 
     // Get saved DISPLAY values from attributes
     final savedTypeOfTower = widget.markerData.attributes?['TypeOfTower'];
@@ -1473,14 +1557,26 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
         widget.markerData.attributes?['TowerConfiguration'];
     final savedTowerDesign = widget.markerData.attributes?['TowerDesignCode'];
 
-    print('📥 Saved display values:');
-    print('   TypeOfTower: "$savedTypeOfTower"');
-    print('   TowerConfiguration: "$savedTowerConfig"');
-    print('   VoltageClass: "$savedVoltageClass"');
-    print('');
+    if (kDebugMode) {
+      print('📥 Saved display values:');
+    }
+    if (kDebugMode) {
+      print('   TypeOfTower: "$savedTypeOfTower"');
+    }
+    if (kDebugMode) {
+      print('   TowerConfiguration: "$savedTowerConfig"');
+    }
+    if (kDebugMode) {
+      print('   VoltageClass: "$savedVoltageClass"');
+    }
+    if (kDebugMode) {
+      print('');
+    }
 
     // ✅ CONVERT DISPLAY VALUE → VID for dropdown matching
-    print('🔄 Converting display text to VIDs:');
+    if (kDebugMode) {
+      print('🔄 Converting display text to VIDs:');
+    }
     _typeOfTower = _getVidFromDisplayValue('TYPEOFTOWER', savedTypeOfTower);
     _typeOfEarthing =
         _getVidFromDisplayValue('TYPEOFEARTHING', savedTypeOfEarthing);
@@ -1495,12 +1591,24 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
         _getVidFromDisplayValue('TOWERCONFIGURATION', savedTowerConfig);
     _towerDesign = _getVidFromDisplayValue('TOWERDESIGNCODE', savedTowerDesign);
 
-    print('');
-    print('✅ Restored VIDs:');
-    print('   _typeOfTower = $_typeOfTower');
-    print('   _towerConfig = $_towerConfig');
-    print('   _voltageClass = $_voltageClass');
-    print('');
+    if (kDebugMode) {
+      print('');
+    }
+    if (kDebugMode) {
+      print('✅ Restored VIDs:');
+    }
+    if (kDebugMode) {
+      print('   _typeOfTower = $_typeOfTower');
+    }
+    if (kDebugMode) {
+      print('   _towerConfig = $_towerConfig');
+    }
+    if (kDebugMode) {
+      print('   _voltageClass = $_voltageClass');
+    }
+    if (kDebugMode) {
+      print('');
+    }
 
     // Restore display values for reference
     _dropdownDisplayValues['VOLTAGE_CLASS'] = savedVoltageClass ?? '';
@@ -1513,12 +1621,18 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
     _dropdownDisplayValues['TOWEREXTENSIONDETAILS'] = savedTowerExtension ?? '';
     _dropdownDisplayValues['TOWERLANDTYPE'] = savedTowerLandType ?? '';
 
-    print('📝 Display values for reference:');
+    if (kDebugMode) {
+      print('📝 Display values for reference:');
+    }
     _dropdownDisplayValues.forEach((key, value) {
-      print('   $key: "$value"');
+      if (kDebugMode) {
+        print('   $key: "$value"');
+      }
     });
 
-    print('✅ Restoration complete');
+    if (kDebugMode) {
+      print('✅ Restoration complete');
+    }
   }
 
   String _getDisplayValue(String fieldName, String? vid) {
@@ -1598,12 +1712,13 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
   }
 
   void _loadExistingPhotos() {
-    if (widget.markerData.photos != null &&
-        widget.markerData.photos!.isNotEmpty) {
+    if (widget.markerData.photos.isNotEmpty) {
       try {
-        final base64Photos = widget.markerData.photos!;
+        final base64Photos = widget.markerData.photos;
 
-        print('📸 Loading ${base64Photos.length} photos from DB...');
+        if (kDebugMode) {
+          print('📸 Loading ${base64Photos.length} photos from DB...');
+        }
 
         setState(() {
           _towerPhotos = base64Photos
@@ -1613,7 +1728,6 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
                 final fileType = photoMap is Map
                     ? (photoMap['fileType'] as String? ?? 'jpg')
                     : 'jpg';
-
                 if (base64Data == null || base64Data.isEmpty) {
                   return null;
                 }
@@ -1625,7 +1739,9 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
                   tempFile.writeAsBytesSync(bytes);
                   return tempFile;
                 } catch (e) {
-                  print('⚠️ Error creating temp file: $e');
+                  if (kDebugMode) {
+                    print('⚠️ Error creating temp file: $e');
+                  }
                   return null;
                 }
               })
@@ -1633,9 +1749,13 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
               .toList();
         });
 
-        print('✅ Loaded ${_towerPhotos.length} photos from Base64');
+        if (kDebugMode) {
+          print('✅ Loaded ${_towerPhotos.length} photos from Base64');
+        }
       } catch (e) {
-        print('❌ Error loading photos: $e');
+        if (kDebugMode) {
+          print('❌ Error loading photos: $e');
+        }
       }
     }
   }
@@ -1645,7 +1765,9 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
       final bytes = await file.readAsBytes();
       return base64Encode(bytes);
     } catch (e) {
-      print('❌ Error converting file to Base64: $e');
+      if (kDebugMode) {
+        print('❌ Error converting file to Base64: $e');
+      }
       return '';
     }
   }
@@ -1662,11 +1784,15 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
       final file = _towerPhotos[i];
       final fileSize = await file.length();
 
-      print('📸 Converting photo ${i + 1}/${_towerPhotos.length}...');
+      if (kDebugMode) {
+        print('📸 Converting photo ${i + 1}/${_towerPhotos.length}...');
+      }
       final base64String = await _fileToBase64(file);
 
       if (base64String.isEmpty) {
-        print('⚠️ Skipped empty photo at index $i');
+        if (kDebugMode) {
+          print('⚠️ Skipped empty photo at index $i');
+        }
         continue;
       }
 
@@ -1678,8 +1804,10 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
         'sequence': i + 1,
       });
 
-      print(
-          '✅ Photo ${i + 1} converted: ${(fileSize / 1024 / 1024).toStringAsFixed(2)} MB');
+      if (kDebugMode) {
+        print(
+            '✅ Photo ${i + 1} converted: ${(fileSize / 1024 / 1024).toStringAsFixed(2)} MB');
+      }
     }
 
     return photoDataList;
@@ -1710,7 +1838,9 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
         }
       }
     } catch (e) {
-      print('❌ Error: $e');
+      if (kDebugMode) {
+        print('❌ Error: $e');
+      }
     } finally {
       if (mounted) {
         setState(() => _isLoadingPhotos = false);
@@ -1730,7 +1860,9 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
         for (var image in images) {
           final persistentPath =
               await _copyPhotoToPersistentStorage(File(image.path));
-          print('  ✅ Saved: $persistentPath');
+          if (kDebugMode) {
+            print('  ✅ Saved: $persistentPath');
+          }
           persistentPhotos.add(File(persistentPath));
         }
 
@@ -1748,7 +1880,9 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
         }
       }
     } catch (e) {
-      print('❌ Error: $e');
+      if (kDebugMode) {
+        print('❌ Error: $e');
+      }
     } finally {
       if (mounted) {
         setState(() => _isLoadingPhotos = false);
@@ -1813,31 +1947,47 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
 
     // ==================== TRANSMISSION LINE VALIDATION (NEW) ====================
     if (_numberOfCircuits > 0) {
-      print('');
-      print(
-          '🔍 Validating ${_numberOfCircuits} transmission line circuit(s)...');
+      if (kDebugMode) {
+        print('');
+      }
+      if (kDebugMode) {
+        print(
+            '🔍 Validating $_numberOfCircuits transmission line circuit(s)...');
+      }
 
       for (int i = 0; i < _transmissionLines.length; i++) {
         final circuit = _transmissionLines[i];
         final circuitErrors = circuit.validate();
 
         if (circuitErrors.isNotEmpty) {
-          print(
-              '❌ Circuit ${i + 1} has ${circuitErrors.length} validation error(s):');
+          if (kDebugMode) {
+            print(
+                '❌ Circuit ${i + 1} has ${circuitErrors.length} validation error(s):');
+          }
           for (var err in circuitErrors) {
-            print('   - $err');
+            if (kDebugMode) {
+              print('   - $err');
+            }
             errors.add('Circuit ${i + 1}: $err');
           }
         } else {
-          print('✅ Circuit ${i + 1} is VALID');
+          if (kDebugMode) {
+            print('✅ Circuit ${i + 1} is VALID');
+          }
         }
       }
     }
 
     if (errors.isNotEmpty) {
-      print('');
-      print('❌ Validation FAILED with ${errors.length} total error(s)');
-      print('');
+      if (kDebugMode) {
+        print('');
+      }
+      if (kDebugMode) {
+        print('❌ Validation FAILED with ${errors.length} total error(s)');
+      }
+      if (kDebugMode) {
+        print('');
+      }
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -1883,27 +2033,53 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
     setState(() => _isLoading = true);
 
     try {
-      print('');
-      print('═════════════════════════════════════════');
-      print('💾 SAVING TOWER ATTRIBUTES WITH CIRCUITS');
-      print('═════════════════════════════════════════');
-
-      print('');
-      print('🔍 Dropdown display values:');
-      _dropdownDisplayValues.forEach((key, value) {
-        print('   $key = "$value"');
-      });
-
-      print('');
-      print('⚡ Transmission Lines: $_numberOfCircuits circuits');
-      for (var tl in _transmissionLines) {
-        print('   Circuit ${tl.sequence}: ${tl.lineName} (${tl.lineCode})');
+      if (kDebugMode) {
+        print('');
+      }
+      if (kDebugMode) {
+        print('═════════════════════════════════════════');
+      }
+      if (kDebugMode) {
+        print('💾 SAVING TOWER ATTRIBUTES WITH CIRCUITS');
+      }
+      if (kDebugMode) {
+        print('═════════════════════════════════════════');
       }
 
-      print('');
-      print('🔄 Converting ${_towerPhotos.length} photos to Base64...');
+      if (kDebugMode) {
+        print('');
+      }
+      if (kDebugMode) {
+        print('🔍 Dropdown display values:');
+      }
+      _dropdownDisplayValues.forEach((key, value) {
+        if (kDebugMode) {
+          print('   $key = "$value"');
+        }
+      });
+
+      if (kDebugMode) {
+        print('');
+      }
+      if (kDebugMode) {
+        print('⚡ Transmission Lines: $_numberOfCircuits circuits');
+      }
+      for (var tl in _transmissionLines) {
+        if (kDebugMode) {
+          print('   Circuit ${tl.sequence}: ${tl.lineName} (${tl.lineCode})');
+        }
+      }
+
+      if (kDebugMode) {
+        print('');
+      }
+      if (kDebugMode) {
+        print('🔄 Converting ${_towerPhotos.length} photos to Base64...');
+      }
       final photoDataList = await _convertPhotosToBase64();
-      print('✅ Converted ${photoDataList.length} photos');
+      if (kDebugMode) {
+        print('✅ Converted ${photoDataList.length} photos');
+      }
 
       // ✅ BUILD TRANSMISSION LINES DATA
       final transmissionLinesData =
@@ -1947,10 +2123,18 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
         'TRANSMISSION_LINES': transmissionLinesData,
       };
 
-      print('');
-      print('✅ Final attributes to be saved:');
-      print('   NO_OF_CIRCUITS: $_numberOfCircuits');
-      print('   TRANSMISSION_LINES: ${transmissionLinesData.length} lines');
+      if (kDebugMode) {
+        print('');
+      }
+      if (kDebugMode) {
+        print('✅ Final attributes to be saved:');
+      }
+      if (kDebugMode) {
+        print('   NO_OF_CIRCUITS: $_numberOfCircuits');
+      }
+      if (kDebugMode) {
+        print('   TRANSMISSION_LINES: ${transmissionLinesData.length} lines');
+      }
 
       final updatedMarker = MarkerData(
         id: widget.markerData.id,
@@ -1963,13 +2147,23 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
         isSynced: false,
       );
 
-      print('');
-      print('💾 Saving to database...');
+      if (kDebugMode) {
+        print('');
+      }
+      if (kDebugMode) {
+        print('💾 Saving to database...');
+      }
       await _databaseService.updateMarker(updatedMarker);
 
-      print('✅ Successfully saved to database!');
-      print('═════════════════════════════════════════');
-      print('');
+      if (kDebugMode) {
+        print('✅ Successfully saved to database!');
+      }
+      if (kDebugMode) {
+        print('═════════════════════════════════════════');
+      }
+      if (kDebugMode) {
+        print('');
+      }
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -1984,8 +2178,12 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
         Navigator.pop(context);
       }
     } catch (e) {
-      print('❌ Error saving attributes: $e');
-      print('❌ Stack trace: ${e.toString()}');
+      if (kDebugMode) {
+        print('❌ Error saving attributes: $e');
+      }
+      if (kDebugMode) {
+        print('❌ Stack trace: ${e.toString()}');
+      }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -2032,7 +2230,9 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
         widget.onRemove();
       }
     } catch (e) {
-      print('❌ Error deleting marker: $e');
+      if (kDebugMode) {
+        print('❌ Error deleting marker: $e');
+      }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -2168,11 +2368,11 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    const Row(
                       children: [
-                        const Icon(Icons.info, color: Colors.amber, size: 20),
-                        const SizedBox(width: 8),
-                        const Expanded(
+                        Icon(Icons.info, color: Colors.amber, size: 20),
+                        SizedBox(width: 8),
+                        Expanded(
                           child: Text(
                             'Enter the number of transmission line circuits on this tower (Max 4)',
                             //style: TextStyle(fontSize: 12),
@@ -2237,7 +2437,7 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
 
               // ✅ TRANSMISSION LINE FORMS (DYNAMIC)
               if (_numberOfCircuits > 0) ...[
-                Text(
+                const Text(
                   'Circuit Details',
                   style: TextStyle(
                     fontSize: 14,
@@ -2292,8 +2492,10 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
                         _voltageClass = value;
                         _dropdownDisplayValues['VOLTAGE_CLASS'] = displayValue;
                       });
-                      print(
-                          '✅ VOLTAGE_CLASS: VID=$value → Display=$displayValue');
+                      if (kDebugMode) {
+                        print(
+                            '✅ VOLTAGE_CLASS: VID=$value → Display=$displayValue');
+                      }
                     }
                   },
                   validator: (value) =>
@@ -2335,8 +2537,10 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
                       _dropdownDisplayValues['TOWERCONFIGURATION'] =
                           displayValue;
                     });
-                    print(
-                        '✅ TOWERCONFIGURATION: VID=$value → Display=$displayValue');
+                    if (kDebugMode) {
+                      print(
+                          '✅ TOWERCONFIGURATION: VID=$value → Display=$displayValue');
+                    }
                   }
                 },
               ),
@@ -2360,8 +2564,10 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
                       _towerDesign = value;
                       _dropdownDisplayValues['TOWERDESIGNCODE'] = displayValue;
                     });
-                    print(
-                        '✅ TOWERDESIGNCODE: VID=$value → Display=$displayValue');
+                    if (kDebugMode) {
+                      print(
+                          '✅ TOWERDESIGNCODE: VID=$value → Display=$displayValue');
+                    }
                   }
                 },
               ),
@@ -2421,7 +2627,9 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
                       _typeOfTower = value;
                       _dropdownDisplayValues['TYPEOFTOWER'] = displayValue;
                     });
-                    print('✅ TYPEOFTOWER: VID=$value → Display=$displayValue');
+                    if (kDebugMode) {
+                      print('✅ TYPEOFTOWER: VID=$value → Display=$displayValue');
+                    }
                   }
                 },
               ),
@@ -2445,8 +2653,10 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
                       _typeOfEarthing = value;
                       _dropdownDisplayValues['TYPEOFEARTHING'] = displayValue;
                     });
-                    print(
-                        '✅ TYPEOFEARTHING: VID=$value → Display=$displayValue');
+                    if (kDebugMode) {
+                      print(
+                          '✅ TYPEOFEARTHING: VID=$value → Display=$displayValue');
+                    }
                   }
                 },
               ),
@@ -2469,7 +2679,9 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
                       _typeOfSoil = value;
                       _dropdownDisplayValues['TYPEOFSOIL'] = displayValue;
                     });
-                    print('✅ TYPEOFSOIL: VID=$value → Display=$displayValue');
+                    if (kDebugMode) {
+                      print('✅ TYPEOFSOIL: VID=$value → Display=$displayValue');
+                    }
                   }
                 },
               ),
@@ -2493,7 +2705,9 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
                       _towerMake = value;
                       _dropdownDisplayValues['TOWER_MAKE'] = displayValue;
                     });
-                    print('✅ TOWER_MAKE: VID=$value → Display=$displayValue');
+                    if (kDebugMode) {
+                      print('✅ TOWER_MAKE: VID=$value → Display=$displayValue');
+                    }
                   }
                 },
               ),
@@ -2518,8 +2732,10 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
                       _dropdownDisplayValues['TOWEREXTENSIONDETAILS'] =
                           displayValue;
                     });
-                    print(
-                        '✅ TOWEREXTENSIONDETAILS: VID=$value → Display=$displayValue');
+                    if (kDebugMode) {
+                      print(
+                          '✅ TOWEREXTENSIONDETAILS: VID=$value → Display=$displayValue');
+                    }
                   }
                 },
               ),
@@ -2543,8 +2759,10 @@ class _TowerAttributesDialogState extends State<TowerAttributesDialog> {
                       _towerLandType = value;
                       _dropdownDisplayValues['TOWERLANDTYPE'] = displayValue;
                     });
-                    print(
-                        '✅ TOWERLANDTYPE: VID=$value → Display=$displayValue');
+                    if (kDebugMode) {
+                      print(
+                          '✅ TOWERLANDTYPE: VID=$value → Display=$displayValue');
+                    }
                   }
                 },
               ),

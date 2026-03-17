@@ -1,34 +1,48 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'dart:io' show Platform;
 import 'package:kptcl_survey/screens/map_screen_leaflet.dart';
 import 'screens/login_screen.dart';
 import 'models/user_session.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
-import 'package:sqflite/sqflite.dart';
 
 void main() async {
   try {
-    print('🚀 Starting app initialization...');
+    if (kDebugMode) {
+      print('🚀 Starting app initialization...');
+    }
 
     WidgetsFlutterBinding.ensureInitialized();
-    print('✅ Widgets binding initialized');
+    if (kDebugMode) {
+      print('✅ Widgets binding initialized');
+    }
 
     // Only use FFI on desktop platforms (Windows, macOS, Linux)
     // Android & iOS use native SQLite automatically
     if (Platform.isWindows || Platform.isMacOS || Platform.isLinux) {
       sqfliteFfiInit();
-      print('✅ SQLite FFI initialized (Desktop platform)');
+      if (kDebugMode) {
+        print('✅ SQLite FFI initialized (Desktop platform)');
+      }
       databaseFactory = databaseFactoryFfi;
-      print('✅ Database factory set to FFI');
+      if (kDebugMode) {
+        print('✅ Database factory set to FFI');
+      }
     } else {
-      print(
-          '✅ Using native SQLite (Mobile platform: ${Platform.operatingSystem})');
+      if (kDebugMode) {
+        print(
+            '✅ Using native SQLite (Mobile platform: ${Platform.operatingSystem})');
+      }
     }
 
     runApp(const KarnatakaPowerApp());
-    print('✅ App started successfully');
+    if (kDebugMode) {
+      print('✅ App started successfully');
+    }
   } catch (e) {
-    print('❌ Error during initialization: $e');
+    if (kDebugMode) {
+      print('❌ Error during initialization: $e');
+    }
   }
 }
 

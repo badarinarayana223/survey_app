@@ -1,9 +1,9 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_appauth/flutter_appauth.dart';
 import 'package:jwt_decoder/jwt_decoder.dart';
-import 'dart:convert';
 
 class KeycloakService {
-  final FlutterAppAuth _appAuth = FlutterAppAuth();
+  static const FlutterAppAuth _appAuth = FlutterAppAuth();
 
   // Configure these with your Keycloak details
   static const String _clientId = 'flutterapp'; // Change this
@@ -35,7 +35,9 @@ class KeycloakService {
         );
       }
     } catch (e) {
-      print('Keycloak authentication error: $e');
+      if (kDebugMode) {
+        print('Keycloak authentication error: $e');
+      }
       rethrow;
     }
     return null;
@@ -65,7 +67,9 @@ class KeycloakService {
 
       return roles;
     } catch (e) {
-      print('Error extracting roles: $e');
+      if (kDebugMode) {
+        print('Error extracting roles: $e');
+      }
       return [];
     }
   }

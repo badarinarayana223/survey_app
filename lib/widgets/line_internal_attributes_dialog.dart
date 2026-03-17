@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
 import '../models/marker_data.dart';
 import '../services/database_service.dart';
 
@@ -208,7 +208,9 @@ class _LineInternalAttributesDialogState extends State<LineInternalAttributesDia
         Navigator.pop(context);
       }
     } catch (e) {
-      print('❌ Error saving attributes: $e');
+      if (kDebugMode) {
+        print('❌ Error saving attributes: $e');
+      }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -243,7 +245,9 @@ class _LineInternalAttributesDialogState extends State<LineInternalAttributesDia
         widget.onRemove();
       }
     } catch (e) {
-      print('❌ Error deleting marker: $e');
+      if (kDebugMode) {
+        print('❌ Error deleting marker: $e');
+      }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(

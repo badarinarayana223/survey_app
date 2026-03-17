@@ -149,16 +149,22 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
     super.initState();
     _mapController = MapController();
     // Get all user roles
-    print('User roles: ${UserSession.instance.roles}');
+    if (kDebugMode) {
+      print('User roles: ${UserSession.instance.roles}');
+    }
 // Get username
-    print('Username: ${UserSession.instance.username}');
+    if (kDebugMode) {
+      print('Username: ${UserSession.instance.username}');
+    }
 
     _checkBackendAndInitialize();
   }
 
   Future<void> _checkBackendAndInitialize() async {
     try {
-      print('⏳ Checking backend availability...');
+      if (kDebugMode) {
+        print('⏳ Checking backend availability...');
+      }
 
       // This should NOT throw - it handles errors internally
       await _apiService.checkBackendAvailability();
@@ -167,7 +173,9 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
       if (!mounted) return;
 
       if (_apiService.isBackendAvailable) {
-        print('✅ Backend available - Manual sync enabled');
+        if (kDebugMode) {
+          print('✅ Backend available - Manual sync enabled');
+        }
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('✅ Backend connected - Manual sync available'),
@@ -176,7 +184,9 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
           ),
         );
       } else {
-        print('📱 Backend not available - Offline mode active');
+        if (kDebugMode) {
+          print('📱 Backend not available - Offline mode active');
+        }
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
@@ -191,7 +201,9 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
       // Continue with app initialization
       await _initializeApp();
     } catch (e) {
-      print('❌ Initialization error: $e');
+      if (kDebugMode) {
+        print('❌ Initialization error: $e');
+      }
 
       // Only try to show error if mounted
       if (mounted) {
@@ -207,7 +219,9 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
       try {
         await _initializeApp();
       } catch (initError) {
-        print('❌ App initialization failed: $initError');
+        if (kDebugMode) {
+          print('❌ App initialization failed: $initError');
+        }
       }
     }
   }
@@ -215,7 +229,9 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
   // ✅ NEW: Test both WMS services
   Future<void> _testWMSAvailability() async {
     try {
-      print('🌍 Testing WMS services...');
+      if (kDebugMode) {
+        print('🌍 Testing WMS services...');
+      }
       setState(() => _isLoadingWMS = true);
 
       // Test Tower WMS
@@ -231,10 +247,14 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
             await client.getUrl(towerUri).timeout(const Duration(seconds: 5));
         final towerResponse = await towerRequest.close();
         if (towerResponse.statusCode == 200) {
-          print('✅ Tower WMS available');
+          if (kDebugMode) {
+            print('✅ Tower WMS available');
+          }
         }
       } catch (e) {
-        print('⚠️ Tower WMS unavailable: $e');
+        if (kDebugMode) {
+          print('⚠️ Tower WMS unavailable: $e');
+        }
       }
 
       try {
@@ -243,15 +263,21 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
             .timeout(const Duration(seconds: 5));
         final substationResponse = await substationRequest.close();
         if (substationResponse.statusCode == 200) {
-          print('✅ Substation WMS available');
+          if (kDebugMode) {
+            print('✅ Substation WMS available');
+          }
         }
       } catch (e) {
-        print('⚠️ Substation WMS unavailable: $e');
+        if (kDebugMode) {
+          print('⚠️ Substation WMS unavailable: $e');
+        }
       }
 
       setState(() => _isLoadingWMS = false);
     } catch (e) {
-      print('⚠️ WMS test error: $e');
+      if (kDebugMode) {
+        print('⚠️ WMS test error: $e');
+      }
       if (mounted) {
         setState(() => _isLoadingWMS = false);
       }
@@ -285,7 +311,9 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
 
   Future<void> _initializeApp() async {
     try {
-      print('🚀 Starting app initialization...');
+      if (kDebugMode) {
+        print('🚀 Starting app initialization...');
+      }
 
       final futures = <Future<void>>[
         _loadMarkersOptimized(),
@@ -295,7 +323,9 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
       ];
 
       await Future.wait<void>(futures, eagerError: false).catchError((e) {
-        print('⚠️ Some initialization tasks failed (continuing): $e');
+        if (kDebugMode) {
+          print('⚠️ Some initialization tasks failed (continuing): $e');
+        }
       });
 
       _monitorSyncStatus();
@@ -303,10 +333,14 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
 
       if (mounted) {
         setState(() => _isInitializing = false);
-        print('✅ Initialization complete!');
+        if (kDebugMode) {
+          print('✅ Initialization complete!');
+        }
       }
     } catch (e) {
-      print('❌ Initialization error: $e');
+      if (kDebugMode) {
+        print('❌ Initialization error: $e');
+      }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -327,7 +361,9 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
         setState(() => _isLoadingMarkers = true);
       }
 
-      print('📖 Loading markers...');
+      if (kDebugMode) {
+        print('📖 Loading markers...');
+      }
       final markers = await _databaseService.getAllMarkers();
 
       if (mounted) {
@@ -338,9 +374,13 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
         });
       }
 
-      print('✅ Loaded ${markers.length} markers');
+      if (kDebugMode) {
+        print('✅ Loaded ${markers.length} markers');
+      }
     } catch (e) {
-      print('❌ Error loading markers: $e');
+      if (kDebugMode) {
+        print('❌ Error loading markers: $e');
+      }
       if (mounted) {
         setState(() {
           _isLoadingMarkers = false;
@@ -361,7 +401,9 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
         }
       });
     } catch (e) {
-      print('⚠️ Location stream setup failed: $e');
+      if (kDebugMode) {
+        print('⚠️ Location stream setup failed: $e');
+      }
       _startLocationTrackingPolling();
     }
   }
@@ -388,7 +430,9 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
         }
       });
     } catch (e) {
-      print('❌ Connectivity error: $e');
+      if (kDebugMode) {
+        print('❌ Connectivity error: $e');
+      }
     }
   }
 
@@ -399,7 +443,9 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
         setState(() => _currentUserLocation = location);
       }
     } catch (e) {
-      print('❌ Error getting location: $e');
+      if (kDebugMode) {
+        print('❌ Error getting location: $e');
+      }
     }
   }
 
@@ -438,7 +484,9 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
 
   Future<void> _updatePendingSyncCount() async {
     if (!mounted) return;
-    print('Checking pending sync count...');
+    if (kDebugMode) {
+      print('Checking pending sync count...');
+    }
     final count = await _databaseService.getSyncQueueCount();
     if (mounted) {
       setState(() {
@@ -510,7 +558,9 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
 
       return true;
     } catch (e) {
-      print('❌ Error checking limits: $e');
+      if (kDebugMode) {
+        print('❌ Error checking limits: $e');
+      }
       return true;
     }
   }
@@ -592,7 +642,9 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
         }
       }
     } catch (e) {
-      print('❌ Error adding marker: $e');
+      if (kDebugMode) {
+        print('❌ Error adding marker: $e');
+      }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error: $e')),
@@ -637,7 +689,9 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
             );
           }
         } catch (e) {
-          print('❌ Error saving marker: $e');
+          if (kDebugMode) {
+            print('❌ Error saving marker: $e');
+          }
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
@@ -654,7 +708,9 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
         _markerStartLocation = null;
       });
     } catch (e) {
-      print('❌ Error confirming position: $e');
+      if (kDebugMode) {
+        print('❌ Error confirming position: $e');
+      }
     }
   }
 
@@ -686,16 +742,18 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
 
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: const Text(
+              const SnackBar(
+                content: Text(
                     '✅ Feature saved locally\n⏳ Click sync to upload'),
                 backgroundColor: Colors.green,
-                duration: const Duration(seconds: 2),
+                duration: Duration(seconds: 2),
               ),
             );
           }
         } catch (e) {
-          print('❌ Error saving feature: $e');
+          if (kDebugMode) {
+            print('❌ Error saving feature: $e');
+          }
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
@@ -713,7 +771,9 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
         _currentAttributes = {};
       });
     } catch (e) {
-      print('❌ Error confirming polygon: $e');
+      if (kDebugMode) {
+        print('❌ Error confirming polygon: $e');
+      }
     }
   }
 
@@ -733,7 +793,9 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
         );
       }
     } catch (e) {
-      print('❌ Error removing marker: $e');
+      if (kDebugMode) {
+        print('❌ Error removing marker: $e');
+      }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error: $e')),
@@ -804,7 +866,7 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
               shape: BoxShape.circle,
               color: Colors.blue,
               border: Border.all(color: Colors.white, width: 2),
-              boxShadow: [
+              boxShadow: const [
                 BoxShadow(color: Colors.black26, blurRadius: 4),
               ],
             ),
@@ -837,7 +899,7 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
                 shape: BoxShape.circle,
                 color: pointColor,
                 border: Border.all(color: Colors.white, width: 2),
-                boxShadow: [
+                boxShadow: const [
                   BoxShadow(color: Colors.black26, blurRadius: 3),
                 ],
               ),
@@ -883,7 +945,7 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: color,
-                    boxShadow: [
+                    boxShadow: const [
                       BoxShadow(color: Colors.black26, blurRadius: 4),
                     ],
                   ),
@@ -953,7 +1015,7 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: color,
-                    boxShadow: [
+                    boxShadow: const [
                       BoxShadow(color: Colors.black26, blurRadius: 4),
                     ],
                   ),
@@ -1385,7 +1447,9 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
       await _apiService.syncOfflineData();
 
       // ✅ NEW: After successful sync, delete all offline data
-      print('🗑️ Deleting synced offline data...');
+      if (kDebugMode) {
+        print('🗑️ Deleting synced offline data...');
+      }
       final allMarkers = await _databaseService.getAllMarkers();
       for (var marker in allMarkers) {
         if (marker.isSynced) {
@@ -1406,7 +1470,9 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
         );
       }
     } catch (e) {
-      print('❌ Sync error: $e');
+      if (kDebugMode) {
+        print('❌ Sync error: $e');
+      }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -1451,8 +1517,8 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        title: const Row(
+      builder: (context) => const AlertDialog(
+        title: Row(
           children: [
             SizedBox(
               width: 20,
@@ -1463,7 +1529,7 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
             Text('Syncing PickList Data'),
           ],
         ),
-        content: const Text(
+        content: Text(
             'Fetching picklist values from server...\nThis may take a moment.'),
       ),
     );
@@ -1487,7 +1553,9 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
         );
       }
     } catch (e) {
-      print('❌ Sync error: $e');
+      if (kDebugMode) {
+        print('❌ Sync error: $e');
+      }
       if (mounted) {
         Navigator.pop(context);
         ScaffoldMessenger.of(context).showSnackBar(
@@ -1609,9 +1677,9 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
                 onTap: _manualSync,
                 child: Badge(
                   label: Text(_pendingSyncCount.toString()),
-                  child: Tooltip(
+                  child: const Tooltip(
                     message: 'Tap to sync data',
-                    child: const Icon(Icons.cloud_upload),
+                    child: Icon(Icons.cloud_upload),
                   ),
                 ),
               ),
@@ -1636,13 +1704,13 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
       body: Stack(
         children: [
           if (_isLoadingMarkers)
-            Center(
+            const Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const CircularProgressIndicator(),
-                  const SizedBox(height: 16),
-                  const Text('Loading markers...'),
+                  CircularProgressIndicator(),
+                  SizedBox(height: 16),
+                  Text('Loading markers...'),
                 ],
               ),
             )
@@ -1650,7 +1718,7 @@ class _MapScreenLeafletState extends State<MapScreenLeaflet> {
             FlutterMap(
               mapController: _mapController,
               options: MapOptions(
-                center: LatLng(karnatakaLatitude, karnatakaLongitude),
+                center: const LatLng(karnatakaLatitude, karnatakaLongitude),
                 zoom: 8,
                 onTap: _onMapTap,
               ),

@@ -1,7 +1,7 @@
-import 'dart:convert';
+﻿import 'dart:convert';
+import 'package:flutter/foundation.dart';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'dart:io';
@@ -65,7 +65,7 @@ class _CapacitorBankAttributesDialogState extends State<CapacitorBankAttributesD
   late String? _shuntSeriesCb;
 
   // ✅ Store display values immediately when dropdown is selected
-  late Map<String, String> _dropdownDisplayValues = {
+  late final Map<String, String> _dropdownDisplayValues = {
     'INOUTSERVICE': '',
     'STATUS': '',
     'SWITCHING_FIXED_CB': '',
@@ -187,21 +187,18 @@ class _CapacitorBankAttributesDialogState extends State<CapacitorBankAttributesD
   }
 
   void _loadExistingPhotos() {
-    if (widget.markerData.photos != null &&
-        widget.markerData.photos!.isNotEmpty) {
+    if (widget.markerData.photos.isNotEmpty) {
       try {
-        final base64Photos = widget.markerData.photos!;
+        final base64Photos = widget.markerData.photos;
 
-        print('📸 Loading ${base64Photos.length} photos from DB...');
+        if (kDebugMode) {
+          print('📸 Loading ${base64Photos.length} photos from DB...');
+        }
 
         setState(() {
           _capacitorPhotos = base64Photos.map((photoMap) {
-            final base64Data = photoMap is Map
-                ? photoMap['base64Data'] as String?
-                : null;
-            final fileType = photoMap is Map
-                ? (photoMap['fileType'] as String? ?? 'jpg')
-                : 'jpg';
+            final base64Data = photoMap['base64Data'] as String?;
+            final fileType = photoMap['fileType'] as String? ?? 'jpg';
 
             if (base64Data == null || base64Data.isEmpty) {
               return null;
@@ -215,7 +212,9 @@ class _CapacitorBankAttributesDialogState extends State<CapacitorBankAttributesD
               tempFile.writeAsBytesSync(bytes);
               return tempFile;
             } catch (e) {
-              print('⚠️ Error creating temp file: $e');
+              if (kDebugMode) {
+                print('⚠️ Error creating temp file: $e');
+              }
               return null;
             }
           })
@@ -223,9 +222,13 @@ class _CapacitorBankAttributesDialogState extends State<CapacitorBankAttributesD
               .toList();
         });
 
-        print('✅ Loaded ${_capacitorPhotos.length} photos from Base64');
+        if (kDebugMode) {
+          print('✅ Loaded ${_capacitorPhotos.length} photos from Base64');
+        }
       } catch (e) {
-        print('❌ Error loading photos: $e');
+        if (kDebugMode) {
+          print('❌ Error loading photos: $e');
+        }
       }
     }
   }
@@ -236,7 +239,9 @@ class _CapacitorBankAttributesDialogState extends State<CapacitorBankAttributesD
       final bytes = await file.readAsBytes();
       return base64Encode(bytes);
     } catch (e) {
-      print('❌ Error converting file to Base64: $e');
+      if (kDebugMode) {
+        print('❌ Error converting file to Base64: $e');
+      }
       return '';
     }
   }
@@ -255,11 +260,15 @@ class _CapacitorBankAttributesDialogState extends State<CapacitorBankAttributesD
       final file = _capacitorPhotos[i];
       final fileSize = await file.length();
 
-      print('📸 Converting photo ${i + 1}/${_capacitorPhotos.length}...');
+      if (kDebugMode) {
+        print('📸 Converting photo ${i + 1}/${_capacitorPhotos.length}...');
+      }
       final base64String = await _fileToBase64(file);
 
       if (base64String.isEmpty) {
-        print('⚠️ Skipped empty photo at index $i');
+        if (kDebugMode) {
+          print('⚠️ Skipped empty photo at index $i');
+        }
         continue;
       }
 
@@ -271,7 +280,9 @@ class _CapacitorBankAttributesDialogState extends State<CapacitorBankAttributesD
         'sequence': i + 1,
       });
 
-      print('✅ Photo ${i + 1} converted: ${(fileSize / 1024 / 1024).toStringAsFixed(2)} MB');
+      if (kDebugMode) {
+        print('✅ Photo ${i + 1} converted: ${(fileSize / 1024 / 1024).toStringAsFixed(2)} MB');
+      }
     }
 
     return photoDataList;
@@ -281,7 +292,9 @@ class _CapacitorBankAttributesDialogState extends State<CapacitorBankAttributesD
   Future<void> _loadPickListOptions() async {
     try {
       setState(() => _isLoadingDropdowns = true);
-      print('📦 Loading picklist options from OFFLINE DB for Capacitor Bank...');
+      if (kDebugMode) {
+        print('📦 Loading picklist options from OFFLINE DB for Capacitor Bank...');
+      }
 
       final fields = {
         'INOUTSERVICE': 'INOUTSERVICE',
@@ -306,15 +319,23 @@ class _CapacitorBankAttributesDialogState extends State<CapacitorBankAttributesD
           await _picklistService.getVidToValueMap('CAPACITOR_BANK', field);
           vidMaps[field] = vidMap;
 
-          print('✅ Loaded $field: ${fieldItems.length} items from offline DB');
+          if (kDebugMode) {
+            print('✅ Loaded $field: ${fieldItems.length} items from offline DB');
+          }
 
           // ✅ DEBUG: Print VID → Display mapping
-          print('   VID → Display mapping for $field:');
+          if (kDebugMode) {
+            print('   VID → Display mapping for $field:');
+          }
           vidMap.forEach((vid, display) {
-            print('     VID=$vid → Display=$display');
+            if (kDebugMode) {
+              print('     VID=$vid → Display=$display');
+            }
           });
         } catch (e) {
-          print('⚠️ Error loading $field from offline DB: $e');
+          if (kDebugMode) {
+            print('⚠️ Error loading $field from offline DB: $e');
+          }
           items[field] = [];
           vidMaps[field] = {};
         }
@@ -329,9 +350,13 @@ class _CapacitorBankAttributesDialogState extends State<CapacitorBankAttributesD
         });
       }
 
-      print('✅ All picklist options loaded from offline DB for Capacitor Bank');
+      if (kDebugMode) {
+        print('✅ All picklist options loaded from offline DB for Capacitor Bank');
+      }
     } catch (e) {
-      print('❌ Error loading picklist options: $e');
+      if (kDebugMode) {
+        print('❌ Error loading picklist options: $e');
+      }
       if (mounted) {
         setState(() => _isLoadingDropdowns = false);
       }
@@ -340,7 +365,9 @@ class _CapacitorBankAttributesDialogState extends State<CapacitorBankAttributesD
 
   /// ✅ Restore saved values AFTER picklists are loaded
   void _restoreSavedDropdownValues() {
-    print('🔄 Restoring saved dropdown values...');
+    if (kDebugMode) {
+      print('🔄 Restoring saved dropdown values...');
+    }
 
     final savedInOutService = widget.markerData.attributes?['INOUTSERVICE'];
     final savedStatus = widget.markerData.attributes?['STATUS'];
@@ -350,9 +377,15 @@ class _CapacitorBankAttributesDialogState extends State<CapacitorBankAttributesD
     final savedVoltageClass = widget.markerData.attributes?['VOLTAGE_CLASS'];
     final savedShuntSeriesCb = widget.markerData.attributes?['SHUNT_SERIES_CB'];
 
-    print('📝 Saved values from attributes:');
-    print('   VOLTAGE_CLASS: "$savedVoltageClass"');
-    print('   MAKE: "$savedMake"');
+    if (kDebugMode) {
+      print('📝 Saved values from attributes:');
+    }
+    if (kDebugMode) {
+      print('   VOLTAGE_CLASS: "$savedVoltageClass"');
+    }
+    if (kDebugMode) {
+      print('   MAKE: "$savedMake"');
+    }
 
     // ✅ INOUTSERVICE
     if (savedInOutService != null &&
@@ -411,8 +444,12 @@ class _CapacitorBankAttributesDialogState extends State<CapacitorBankAttributesD
     }
 
     // ✅ Restore display values
-    print('');
-    print('📝 Restoring display values from saved attributes:');
+    if (kDebugMode) {
+      print('');
+    }
+    if (kDebugMode) {
+      print('📝 Restoring display values from saved attributes:');
+    }
     _dropdownDisplayValues['INOUTSERVICE'] = savedInOutService ?? '';
     _dropdownDisplayValues['STATUS'] = savedStatus ?? '';
     _dropdownDisplayValues['SWITCHING_FIXED_CB'] = savedSwitchingFixedCb ?? '';
@@ -422,26 +459,40 @@ class _CapacitorBankAttributesDialogState extends State<CapacitorBankAttributesD
     _dropdownDisplayValues['SHUNT_SERIES_CB'] = savedShuntSeriesCb ?? '';
 
     _dropdownDisplayValues.forEach((key, value) {
-      print('   $key: "$value"');
+      if (kDebugMode) {
+        print('   $key: "$value"');
+      }
     });
 
-    print('✅ Restoration complete');
+    if (kDebugMode) {
+      print('✅ Restoration complete');
+    }
   }
 
   String _getDisplayValue(String fieldName, String? vid) {
     if (vid == null || vid.isEmpty) {
-      print('⚠️ _getDisplayValue($fieldName, null/empty) → returning empty');
+      if (kDebugMode) {
+        print('⚠️ _getDisplayValue($fieldName, null/empty) → returning empty');
+      }
       return '';
     }
 
     final vidMap = _vidToValueMaps[fieldName] ?? {};
 
-    print('🔍 _getDisplayValue($fieldName, "$vid"):');
-    print('   vidMap keys: ${vidMap.keys.toList()}');
-    print('   vidMap value for "$vid": ${vidMap[vid]}');
+    if (kDebugMode) {
+      print('🔍 _getDisplayValue($fieldName, "$vid"):');
+    }
+    if (kDebugMode) {
+      print('   vidMap keys: ${vidMap.keys.toList()}');
+    }
+    if (kDebugMode) {
+      print('   vidMap value for "$vid": ${vidMap[vid]}');
+    }
 
     final result = vidMap[vid] ?? vid;
-    print('   Returning: "$result"');
+    if (kDebugMode) {
+      print('   Returning: "$result"');
+    }
 
     return result;
   }
@@ -471,7 +522,9 @@ class _CapacitorBankAttributesDialogState extends State<CapacitorBankAttributesD
         }
       }
     } catch (e) {
-      print('❌ Error: $e');
+      if (kDebugMode) {
+        print('❌ Error: $e');
+      }
     } finally {
       if (mounted) {
         setState(() => _isLoadingPhotos = false);
@@ -491,7 +544,9 @@ class _CapacitorBankAttributesDialogState extends State<CapacitorBankAttributesD
         final persistentPhotos = <File>[];
         for (var image in images) {
           final persistentPath = await _copyPhotoToPersistentStorage(File(image.path));
-          print('  ✅ Saved: $persistentPath');
+          if (kDebugMode) {
+            print('  ✅ Saved: $persistentPath');
+          }
           persistentPhotos.add(File(persistentPath));
         }
 
@@ -509,7 +564,9 @@ class _CapacitorBankAttributesDialogState extends State<CapacitorBankAttributesD
         }
       }
     } catch (e) {
-      print('❌ Error: $e');
+      if (kDebugMode) {
+        print('❌ Error: $e');
+      }
     } finally {
       if (mounted) {
         setState(() => _isLoadingPhotos = false);
@@ -602,21 +659,41 @@ class _CapacitorBankAttributesDialogState extends State<CapacitorBankAttributesD
     setState(() => _isLoading = true);
 
     try {
-      print('');
-      print('═════════════════════════════════════════');
-      print('💾 SAVING CAPACITOR BANK ATTRIBUTES');
-      print('═════════════════════════════════════════');
+      if (kDebugMode) {
+        print('');
+      }
+      if (kDebugMode) {
+        print('═════════════════════════════════════════');
+      }
+      if (kDebugMode) {
+        print('💾 SAVING CAPACITOR BANK ATTRIBUTES');
+      }
+      if (kDebugMode) {
+        print('═════════════════════════════════════════');
+      }
 
-      print('');
-      print('🔍 Dropdown display values:');
+      if (kDebugMode) {
+        print('');
+      }
+      if (kDebugMode) {
+        print('🔍 Dropdown display values:');
+      }
       _dropdownDisplayValues.forEach((key, value) {
-        print('   $key = "$value"');
+        if (kDebugMode) {
+          print('   $key = "$value"');
+        }
       });
 
-      print('');
-      print('🔄 Converting ${_capacitorPhotos.length} photos to Base64...');
+      if (kDebugMode) {
+        print('');
+      }
+      if (kDebugMode) {
+        print('🔄 Converting ${_capacitorPhotos.length} photos to Base64...');
+      }
       final photoDataList = await _convertPhotosToBase64();
-      print('✅ Converted ${photoDataList.length} photos');
+      if (kDebugMode) {
+        print('✅ Converted ${photoDataList.length} photos');
+      }
 
       final attributes = {
         'STATION_CODE': _stationCodeController.text,
@@ -656,14 +733,20 @@ class _CapacitorBankAttributesDialogState extends State<CapacitorBankAttributesD
         'SOURCE_ID': _sourceIdController.text,
       };
 
-      print('');
-      print('✅ Final attributes to be saved:');
+      if (kDebugMode) {
+        print('');
+      }
+      if (kDebugMode) {
+        print('✅ Final attributes to be saved:');
+      }
       attributes.forEach((key, value) {
         if (key.contains('VOLTAGE') || key.contains('MAKE') ||
             key.contains('STATUS') || key.contains('INOUT') ||
             key.contains('PHASE') || key.contains('SWITCHING') ||
             key.contains('SHUNT')) {
-          print('   $key = "$value"');
+          if (kDebugMode) {
+            print('   $key = "$value"');
+          }
         }
       });
 
@@ -678,13 +761,23 @@ class _CapacitorBankAttributesDialogState extends State<CapacitorBankAttributesD
         isSynced: false,
       );
 
-      print('');
-      print('💾 Saving to database...');
+      if (kDebugMode) {
+        print('');
+      }
+      if (kDebugMode) {
+        print('💾 Saving to database...');
+      }
       await _databaseService.updateMarker(updatedMarker);
 
-      print('✅ Successfully saved to database!');
-      print('═════════════════════════════════════════');
-      print('');
+      if (kDebugMode) {
+        print('✅ Successfully saved to database!');
+      }
+      if (kDebugMode) {
+        print('═════════════════════════════════════════');
+      }
+      if (kDebugMode) {
+        print('');
+      }
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -698,8 +791,12 @@ class _CapacitorBankAttributesDialogState extends State<CapacitorBankAttributesD
         Navigator.pop(context);
       }
     } catch (e) {
-      print('❌ Error saving attributes: $e');
-      print('❌ Stack trace: ${e.toString()}');
+      if (kDebugMode) {
+        print('❌ Error saving attributes: $e');
+      }
+      if (kDebugMode) {
+        print('❌ Stack trace: ${e.toString()}');
+      }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -734,7 +831,9 @@ class _CapacitorBankAttributesDialogState extends State<CapacitorBankAttributesD
         widget.onRemove();
       }
     } catch (e) {
-      print('❌ Error deleting marker: $e');
+      if (kDebugMode) {
+        print('❌ Error deleting marker: $e');
+      }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -884,7 +983,9 @@ class _CapacitorBankAttributesDialogState extends State<CapacitorBankAttributesD
                         _voltageClass = value;
                         _dropdownDisplayValues['VOLTAGE_CLASS'] = displayValue;
                       });
-                      print('✅ VOLTAGE_CLASS: VID=$value → Display=$displayValue');
+                      if (kDebugMode) {
+                        print('✅ VOLTAGE_CLASS: VID=$value → Display=$displayValue');
+                      }
                     }
                   },
                   validator: (value) => (value == null || value.isEmpty) ? 'Required' : null,
@@ -1066,7 +1167,9 @@ class _CapacitorBankAttributesDialogState extends State<CapacitorBankAttributesD
                       _make = value;
                       _dropdownDisplayValues['MAKE'] = displayValue;
                     });
-                    print('✅ MAKE: VID=$value → Display=$displayValue');
+                    if (kDebugMode) {
+                      print('✅ MAKE: VID=$value → Display=$displayValue');
+                    }
                   }
                 },
                 validator: (value) => (value == null || value.isEmpty) ? 'Required' : null,
@@ -1178,7 +1281,9 @@ class _CapacitorBankAttributesDialogState extends State<CapacitorBankAttributesD
                       _status = value;
                       _dropdownDisplayValues['STATUS'] = displayValue;
                     });
-                    print('✅ STATUS: VID=$value → Display=$displayValue');
+                    if (kDebugMode) {
+                      print('✅ STATUS: VID=$value → Display=$displayValue');
+                    }
                   }
                 },
               ),
@@ -1201,7 +1306,9 @@ class _CapacitorBankAttributesDialogState extends State<CapacitorBankAttributesD
                       _inOutService = value;
                       _dropdownDisplayValues['INOUTSERVICE'] = displayValue;
                     });
-                    print('✅ INOUTSERVICE: VID=$value → Display=$displayValue');
+                    if (kDebugMode) {
+                      print('✅ INOUTSERVICE: VID=$value → Display=$displayValue');
+                    }
                   }
                 },
               ),
@@ -1224,7 +1331,9 @@ class _CapacitorBankAttributesDialogState extends State<CapacitorBankAttributesD
                       _phase = value;
                       _dropdownDisplayValues['PHASE'] = displayValue;
                     });
-                    print('✅ PHASE: VID=$value → Display=$displayValue');
+                    if (kDebugMode) {
+                      print('✅ PHASE: VID=$value → Display=$displayValue');
+                    }
                   }
                 },
               ),
@@ -1247,7 +1356,9 @@ class _CapacitorBankAttributesDialogState extends State<CapacitorBankAttributesD
                       _switchingFixedCb = value;
                       _dropdownDisplayValues['SWITCHING_FIXED_CB'] = displayValue;
                     });
-                    print('✅ SWITCHING_FIXED_CB: VID=$value → Display=$displayValue');
+                    if (kDebugMode) {
+                      print('✅ SWITCHING_FIXED_CB: VID=$value → Display=$displayValue');
+                    }
                   }
                 },
               ),
@@ -1270,7 +1381,9 @@ class _CapacitorBankAttributesDialogState extends State<CapacitorBankAttributesD
                       _shuntSeriesCb = value;
                       _dropdownDisplayValues['SHUNT_SERIES_CB'] = displayValue;
                     });
-                    print('✅ SHUNT_SERIES_CB: VID=$value → Display=$displayValue');
+                    if (kDebugMode) {
+                      print('✅ SHUNT_SERIES_CB: VID=$value → Display=$displayValue');
+                    }
                   }
                 },
               ),

@@ -29,10 +29,10 @@ class GradientButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
             if (onPressed != null)
-              BoxShadow(
+              const BoxShadow(
                 color: Colors.white30,
                 blurRadius: 8,
-                offset: const Offset(0, 4),
+                offset: Offset(0, 4),
               ),
           ],
         ),

@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:isolate';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -32,7 +31,9 @@ class ApiService {
     if (_baseUrl.isEmpty) {
       _baseUrl = _apiUrl;
     }
-    print('🔗 Loaded API URL: $_apiUrl');
+    if (kDebugMode) {
+      print('🔗 Loaded API URL: $_apiUrl');
+    }
   }
 
   // ✅ Simple factory
@@ -49,7 +50,9 @@ class ApiService {
   }
   static Future<ApiService> initializeAsync() async {
     await _instance.init();
-    print('✅ ApiService initialized with URL: ${_instance._baseUrl}');
+    if (kDebugMode) {
+      print('✅ ApiService initialized with URL: ${_instance._baseUrl}');
+    }
     return _instance;
   }
 
@@ -61,10 +64,14 @@ class ApiService {
 
   Future<void> checkBackendAvailability() async {
     try {
-      print('🔍 Checking backend availability at: $_baseUrl');
+      if (kDebugMode) {
+        print('🔍 Checking backend availability at: $_baseUrl');
+      }
 
       final healthUrl = '$_baseUrl/markers/health';
-      print('🔗 Health check URL: $healthUrl');
+      if (kDebugMode) {
+        print('🔗 Health check URL: $healthUrl');
+      }
 
       final response = await http.get(
         Uri.parse(healthUrl),
@@ -78,25 +85,41 @@ class ApiService {
       );
 
       if (response.statusCode == 200) {
-        print('✅ Backend is available!');
-        print('📄 Response: ${response.body}');
+        if (kDebugMode) {
+          print('✅ Backend is available!');
+        }
+        if (kDebugMode) {
+          print('📄 Response: ${response.body}');
+        }
         _backendAvailable = true;
       } else {
-        print('⚠️ Backend returned error: ${response.statusCode}');
-        print('📄 Response: ${response.body}');
+        if (kDebugMode) {
+          print('⚠️ Backend returned error: ${response.statusCode}');
+        }
+        if (kDebugMode) {
+          print('📄 Response: ${response.body}');
+        }
         _backendAvailable = false;
       }
     } on SocketException catch (e) {
-      print('⚠️ Network error (backend unavailable): ${e.message}');
+      if (kDebugMode) {
+        print('⚠️ Network error (backend unavailable): ${e.message}');
+      }
       _backendAvailable = false;
     } on TimeoutException catch (e) {
-      print('⚠️ Connection timeout: ${e.message}');
+      if (kDebugMode) {
+        print('⚠️ Connection timeout: ${e.message}');
+      }
       _backendAvailable = false;
     } on HandshakeException catch (e) {
-      print('⚠️ SSL/TLS error: ${e.message}');
+      if (kDebugMode) {
+        print('⚠️ SSL/TLS error: ${e.message}');
+      }
       _backendAvailable = false;
     } catch (e) {
-      print('⚠️ Unexpected error during backend check: $e');
+      if (kDebugMode) {
+        print('⚠️ Unexpected error during backend check: $e');
+      }
       _backendAvailable = false;
     }
   }
@@ -110,28 +133,42 @@ class ApiService {
   Future<bool> createMarker(MarkerData markerData) async {
     try {
       if (!_backendAvailable) {
-        print('📱 Backend unavailable - saving marker locally only');
+        if (kDebugMode) {
+          print('📱 Backend unavailable - saving marker locally only');
+        }
         await _databaseService
             .insertMarker(markerData.copyWith(isSynced: false));
         return true;
       }
 
       if (!await _isOnline()) {
-        print('📱 Offline - saving marker locally: ${markerData.id}');
+        if (kDebugMode) {
+          print('📱 Offline - saving marker locally: ${markerData.id}');
+        }
         await _databaseService
             .insertMarker(markerData.copyWith(isSynced: false));
         return true;
       }
 
-      print('🌐 Creating marker online: ${markerData.id}');
+      if (kDebugMode) {
+        print('🌐 Creating marker online: ${markerData.id}');
+      }
 
       final createUrl = '$_baseUrl/markers';
-      print('📤 POST URL: $createUrl');
+      if (kDebugMode) {
+        print('📤 POST URL: $createUrl');
+      }
 
       final requestBody = jsonEncode(markerData.toJson());
-      print('📦 Full Request Body:');
-      print(requestBody);
-      print('');
+      if (kDebugMode) {
+        print('📦 Full Request Body:');
+      }
+      if (kDebugMode) {
+        print(requestBody);
+      }
+      if (kDebugMode) {
+        print('');
+      }
 
       final response = await _retryOperation(() => http.post(
             Uri.parse(createUrl),
@@ -141,14 +178,26 @@ class ApiService {
             body: requestBody,
           ));
 
-      print('📥 Response Status: ${response.statusCode}');
-      print('📥 Response Headers: ${response.headers}');
-      print('📥 FULL Response Body:');
-      print(response.body);
-      print('');
+      if (kDebugMode) {
+        print('📥 Response Status: ${response.statusCode}');
+      }
+      if (kDebugMode) {
+        print('📥 Response Headers: ${response.headers}');
+      }
+      if (kDebugMode) {
+        print('📥 FULL Response Body:');
+      }
+      if (kDebugMode) {
+        print(response.body);
+      }
+      if (kDebugMode) {
+        print('');
+      }
 
       if (response.statusCode == 201 || response.statusCode == 200) {
-        print('✅ Marker created online: ${markerData.id}');
+        if (kDebugMode) {
+          print('✅ Marker created online: ${markerData.id}');
+        }
         await _databaseService.insertMarker(
           markerData.copyWith(isSynced: true),
         );
@@ -160,45 +209,71 @@ class ApiService {
               responseData['id'] ??
               markerData.id;
           await _databaseService.markMarkerAsSynced(markerData.id, serverId);
-          print('✅ Marked as synced with server ID: $serverId');
+          if (kDebugMode) {
+            print('✅ Marked as synced with server ID: $serverId');
+          }
         } catch (e) {
-          print('⚠️ Could not extract server ID: $e');
+          if (kDebugMode) {
+            print('⚠️ Could not extract server ID: $e');
+          }
         }
 
         return true;
       } else if (response.statusCode == 400) {
-        print('❌ BAD REQUEST (400) - Validation Error');
+        if (kDebugMode) {
+          print('❌ BAD REQUEST (400) - Validation Error');
+        }
         try {
           final errorData = jsonDecode(response.body);
-          print('❌ Error details: ${jsonEncode(errorData)}');
+          if (kDebugMode) {
+            print('❌ Error details: ${jsonEncode(errorData)}');
+          }
 
           if (errorData['errors'] != null) {
-            print('❌ Validation Errors:');
+            if (kDebugMode) {
+              print('❌ Validation Errors:');
+            }
             errorData['errors'].forEach((key, value) {
-              print('   - $key: $value');
+              if (kDebugMode) {
+                print('   - $key: $value');
+              }
             });
           }
           if (errorData['message'] != null) {
-            print('❌ Message: ${errorData['message']}');
+            if (kDebugMode) {
+              print('❌ Message: ${errorData['message']}');
+            }
           }
         } catch (e) {
-          print('❌ Error response (not JSON): ${response.body}');
+          if (kDebugMode) {
+            print('❌ Error response (not JSON): ${response.body}');
+          }
         }
 
         await _databaseService
             .insertMarker(markerData.copyWith(isSynced: false));
         return false;
       } else {
-        print('⚠️ Server returned ${response.statusCode}');
+        if (kDebugMode) {
+          print('⚠️ Server returned ${response.statusCode}');
+        }
         await _databaseService
             .insertMarker(markerData.copyWith(isSynced: false));
         return false;
       }
     } catch (e) {
-      print('❌ Exception creating marker: $e');
-      print('❌ Error type: ${e.runtimeType}');
-      print('❌ Stack trace:');
-      print(StackTrace.current);
+      if (kDebugMode) {
+        print('❌ Exception creating marker: $e');
+      }
+      if (kDebugMode) {
+        print('❌ Error type: ${e.runtimeType}');
+      }
+      if (kDebugMode) {
+        print('❌ Stack trace:');
+      }
+      if (kDebugMode) {
+        print(StackTrace.current);
+      }
       await _databaseService.insertMarker(markerData.copyWith(isSynced: false));
       return false;
     }
@@ -208,26 +283,36 @@ class ApiService {
   Future<bool> updateMarker(MarkerData markerData) async {
     try {
       if (!_backendAvailable) {
-        print('📱 Backend unavailable - updating marker locally only');
+        if (kDebugMode) {
+          print('📱 Backend unavailable - updating marker locally only');
+        }
         await _databaseService
             .updateMarker(markerData.copyWith(isSynced: false));
         return true;
       }
 
       if (!await _isOnline()) {
-        print('📱 Offline - updating marker locally: ${markerData.id}');
+        if (kDebugMode) {
+          print('📱 Offline - updating marker locally: ${markerData.id}');
+        }
         await _databaseService
             .updateMarker(markerData.copyWith(isSynced: false));
         return true;
       }
 
-      print('🌐 Updating marker online: ${markerData.id}');
+      if (kDebugMode) {
+        print('🌐 Updating marker online: ${markerData.id}');
+      }
 
       final updateUrl = '$_baseUrl/markers/${markerData.id}';
-      print('📤 PUT URL: $updateUrl');
+      if (kDebugMode) {
+        print('📤 PUT URL: $updateUrl');
+      }
 
       final requestBody = jsonEncode(markerData.toJson());
-      print('📦 Request Body: $requestBody');
+      if (kDebugMode) {
+        print('📦 Request Body: $requestBody');
+      }
 
       final response = await _retryOperation(() => http.put(
             Uri.parse(updateUrl),
@@ -237,23 +322,33 @@ class ApiService {
             body: requestBody,
           ));
 
-      print('📥 Response Status: ${response.statusCode}');
-      print('📥 Response Body: ${response.body}');
+      if (kDebugMode) {
+        print('📥 Response Status: ${response.statusCode}');
+      }
+      if (kDebugMode) {
+        print('📥 Response Body: ${response.body}');
+      }
 
       if (response.statusCode == 200) {
-        print('✅ Marker updated online: ${markerData.id}');
+        if (kDebugMode) {
+          print('✅ Marker updated online: ${markerData.id}');
+        }
         await _databaseService
             .updateMarker(markerData.copyWith(isSynced: true));
         await _databaseService.markMarkerAsSynced(markerData.id, null);
         return true;
       } else {
-        print('⚠️ Update returned ${response.statusCode}');
+        if (kDebugMode) {
+          print('⚠️ Update returned ${response.statusCode}');
+        }
         await _databaseService
             .updateMarker(markerData.copyWith(isSynced: false));
         return false;
       }
     } catch (e) {
-      print('❌ Error updating marker: $e');
+      if (kDebugMode) {
+        print('❌ Error updating marker: $e');
+      }
       await _databaseService.updateMarker(markerData.copyWith(isSynced: false));
       return false;
     }
@@ -263,22 +358,30 @@ class ApiService {
   Future<bool> deleteMarker(String markerId) async {
     try {
       if (!_backendAvailable) {
-        print(
-            '📱 Backend unavailable - deleting marker locally only (NO HANG!)');
+        if (kDebugMode) {
+          print(
+              '📱 Backend unavailable - deleting marker locally only (NO HANG!)');
+        }
         await _databaseService.deleteMarker(markerId);
         return true;
       }
 
       if (!await _isOnline()) {
-        print('📱 Offline - deleting marker locally: $markerId');
+        if (kDebugMode) {
+          print('📱 Offline - deleting marker locally: $markerId');
+        }
         await _databaseService.deleteMarker(markerId);
         return true;
       }
 
-      print('🌐 Deleting marker online: $markerId');
+      if (kDebugMode) {
+        print('🌐 Deleting marker online: $markerId');
+      }
 
       final deleteUrl = '$_baseUrl/markers/$markerId';
-      print('📤 DELETE URL: $deleteUrl');
+      if (kDebugMode) {
+        print('📤 DELETE URL: $deleteUrl');
+      }
 
       final response = await _retryOperation(() => http.delete(
             Uri.parse(deleteUrl),
@@ -287,20 +390,30 @@ class ApiService {
             },
           ));
 
-      print('📥 Response Status: ${response.statusCode}');
+      if (kDebugMode) {
+        print('📥 Response Status: ${response.statusCode}');
+      }
 
       if (response.statusCode == 200 || response.statusCode == 204) {
-        print('✅ Marker deleted online: $markerId');
+        if (kDebugMode) {
+          print('✅ Marker deleted online: $markerId');
+        }
         await _databaseService.deleteMarker(markerId);
         return true;
       } else {
-        print('⚠️ Delete returned ${response.statusCode}');
-        print('📄 Response: ${response.body}');
+        if (kDebugMode) {
+          print('⚠️ Delete returned ${response.statusCode}');
+        }
+        if (kDebugMode) {
+          print('📄 Response: ${response.body}');
+        }
         await _databaseService.deleteMarker(markerId);
         return false;
       }
     } catch (e) {
-      print('❌ Error deleting marker: $e');
+      if (kDebugMode) {
+        print('❌ Error deleting marker: $e');
+      }
       await _databaseService.deleteMarker(markerId);
       return false;
     }
@@ -310,24 +423,32 @@ class ApiService {
   Future<List<MarkerData>> getMarkers({String? type}) async {
     try {
       final localMarkers = await _databaseService.getAllMarkers();
-      print('📖 Loaded ${localMarkers.length} markers from local DB (compact)');
+      if (kDebugMode) {
+        print('📖 Loaded ${localMarkers.length} markers from local DB (compact)');
+      }
 
       if (!await _isOnline() || !_backendAvailable) {
-        print('📱 Offline/Backend unavailable - using local markers only');
+        if (kDebugMode) {
+          print('📱 Offline/Backend unavailable - using local markers only');
+        }
         return localMarkers;
       }
 
       // ✅ Fetch from server in background (non-blocking)
       Future.microtask(() async {
         try {
-          print('🌐 Fetching markers from server...');
+          if (kDebugMode) {
+            print('🌐 Fetching markers from server...');
+          }
 
           String url = '$_baseUrl/markers';
           if (type != null) {
             url += '?markerType=$type';
           }
 
-          print('📤 GET URL: $url');
+          if (kDebugMode) {
+            print('📤 GET URL: $url');
+          }
 
           final response = await _retryOperation(() => http.get(
                 Uri.parse(url),
@@ -336,7 +457,9 @@ class ApiService {
                 },
               ));
 
-          print('📥 Response Status: ${response.statusCode}');
+          if (kDebugMode) {
+            print('📥 Response Status: ${response.statusCode}');
+          }
 
           if (response.statusCode == 200) {
             final responseData = jsonDecode(response.body);
@@ -348,7 +471,9 @@ class ApiService {
                 ? responseData
                 : [];
 
-            print('✅ Got ${markersJson.length} markers from server');
+            if (kDebugMode) {
+              print('✅ Got ${markersJson.length} markers from server');
+            }
 
             for (var markerJson in markersJson) {
               try {
@@ -357,21 +482,31 @@ class ApiService {
                 await _databaseService
                     .insertMarker(marker.copyWith(isSynced: true));
               } catch (e) {
-                print('⚠️ Error parsing marker: $e');
+                if (kDebugMode) {
+                  print('⚠️ Error parsing marker: $e');
+                }
               }
             }
           } else {
-            print('⚠️ Server returned ${response.statusCode}');
-            print('📄 Response: ${response.body}');
+            if (kDebugMode) {
+              print('⚠️ Server returned ${response.statusCode}');
+            }
+            if (kDebugMode) {
+              print('📄 Response: ${response.body}');
+            }
           }
         } catch (e) {
-          print('⚠️ Background sync error: $e');
+          if (kDebugMode) {
+            print('⚠️ Background sync error: $e');
+          }
         }
       });
 
       return localMarkers;
     } catch (e) {
-      print('❌ Error fetching markers: $e');
+      if (kDebugMode) {
+        print('❌ Error fetching markers: $e');
+      }
       return await _databaseService.getAllMarkers();
     }
   }
@@ -383,10 +518,14 @@ class ApiService {
         return await _databaseService.getMarkerFull(markerId);
       }
 
-      print('🌐 Fetching marker from server: $markerId');
+      if (kDebugMode) {
+        print('🌐 Fetching marker from server: $markerId');
+      }
 
       final url = '$_baseUrl/markers/$markerId';
-      print('📤 GET URL: $url');
+      if (kDebugMode) {
+        print('📤 GET URL: $url');
+      }
 
       final response = await _retryOperation(() => http.get(
             Uri.parse(url),
@@ -395,7 +534,9 @@ class ApiService {
             },
           ));
 
-      print('📥 Response Status: ${response.statusCode}');
+      if (kDebugMode) {
+        print('📥 Response Status: ${response.statusCode}');
+      }
 
       if (response.statusCode == 200) {
         final responseData = jsonDecode(response.body);
@@ -410,7 +551,9 @@ class ApiService {
         return await _databaseService.getMarkerFull(markerId);
       }
     } catch (e) {
-      print('❌ Error fetching marker: $e');
+      if (kDebugMode) {
+        print('❌ Error fetching marker: $e');
+      }
       return await _databaseService.getMarkerFull(markerId);
     }
   }
@@ -422,10 +565,14 @@ class ApiService {
         return await _databaseService.getMarkersByType(type);
       }
 
-      print('🌐 Fetching markers by type: $type');
+      if (kDebugMode) {
+        print('🌐 Fetching markers by type: $type');
+      }
 
       final url = '$_baseUrl/markers/type/$type';
-      print('📤 GET URL: $url');
+      if (kDebugMode) {
+        print('📤 GET URL: $url');
+      }
 
       final response = await _retryOperation(() => http.get(
             Uri.parse(url),
@@ -434,7 +581,9 @@ class ApiService {
             },
           ));
 
-      print('📥 Response Status: ${response.statusCode}');
+      if (kDebugMode) {
+        print('📥 Response Status: ${response.statusCode}');
+      }
 
       if (response.statusCode == 200) {
         final responseData = jsonDecode(response.body);
@@ -446,7 +595,9 @@ class ApiService {
         return await _databaseService.getMarkersByType(type);
       }
     } catch (e) {
-      print('❌ Error fetching markers by type: $e');
+      if (kDebugMode) {
+        print('❌ Error fetching markers by type: $e');
+      }
       return await _databaseService.getMarkersByType(type);
     }
   }
@@ -458,7 +609,9 @@ class ApiService {
       final result = await _connectivity.checkConnectivity();
       return result != ConnectivityResult.none;
     } catch (e) {
-      print('❌ Connectivity check error: $e');
+      if (kDebugMode) {
+        print('❌ Connectivity check error: $e');
+      }
       return false;
     }
   }
@@ -467,14 +620,20 @@ class ApiService {
     try {
       _connectivity.onConnectivityChanged.listen((result) async {
         if (result != ConnectivityResult.none) {
-          print('🌐 Connected! Starting auto-sync...');
+          if (kDebugMode) {
+            print('🌐 Connected! Starting auto-sync...');
+          }
           await syncOfflineData();
         } else {
-          print('📱 Disconnected - using offline mode');
+          if (kDebugMode) {
+            print('📱 Disconnected - using offline mode');
+          }
         }
       });
     } catch (e) {
-      print('❌ Error setting up auto-sync: $e');
+      if (kDebugMode) {
+        print('❌ Error setting up auto-sync: $e');
+      }
     }
   }
 
@@ -493,19 +652,27 @@ class ApiService {
           },
         );
         if (attempts > 0) {
-          print('✅ Request succeeded on attempt ${attempts + 1}');
+          if (kDebugMode) {
+            print('✅ Request succeeded on attempt ${attempts + 1}');
+          }
         }
         return response;
       } catch (e) {
         attempts++;
-        print('⚠️ Attempt $attempts failed: $e');
+        if (kDebugMode) {
+          print('⚠️ Attempt $attempts failed: $e');
+        }
 
         if (attempts >= MAX_RETRIES) {
-          print('❌ Max retries ($MAX_RETRIES) reached');
+          if (kDebugMode) {
+            print('❌ Max retries ($MAX_RETRIES) reached');
+          }
           rethrow;
         }
 
-        print('⏳ Waiting ${RETRY_DELAY.inSeconds}s before retry...');
+        if (kDebugMode) {
+          print('⏳ Waiting ${RETRY_DELAY.inSeconds}s before retry...');
+        }
         await Future.delayed(RETRY_DELAY);
       }
     }
@@ -520,12 +687,16 @@ class ApiService {
   /// ✅ UPDATED: Manually sync all pending offline data with FULL marker data
   Future<void> syncOfflineData() async {
     if (_autoSyncRunning) {
-      print('⚠️ Sync already running, skipping...');
+      if (kDebugMode) {
+        print('⚠️ Sync already running, skipping...');
+      }
       return;
     }
 
     if (!_backendAvailable) {
-      print('📱 Backend unavailable - skipping sync');
+      if (kDebugMode) {
+        print('📱 Backend unavailable - skipping sync');
+      }
       return;
     }
 
@@ -537,16 +708,22 @@ class ApiService {
       final pendingMarkers = await _databaseService.getUnsyncedMarkers();
 
       if (pendingMarkers.isEmpty) {
-        print('✅ No pending items to sync');
+        if (kDebugMode) {
+          print('✅ No pending items to sync');
+        }
         _updateSyncStatus(SyncStatus.synced);
         _autoSyncRunning = false;
         return;
       }
 
-      print('🔄 Starting sync of ${pendingMarkers.length} markers...');
+      if (kDebugMode) {
+        print('🔄 Starting sync of ${pendingMarkers.length} markers...');
+      }
 
       // ✅ Step 2: Load FULL marker data for each marker before syncing
-      print('📦 Loading full data for ${pendingMarkers.length} markers...');
+      if (kDebugMode) {
+        print('📦 Loading full data for ${pendingMarkers.length} markers...');
+      }
       final fullMarkers = <MarkerData>[];
       for (var marker in pendingMarkers) {
         try {
@@ -555,14 +732,20 @@ class ApiService {
             fullMarkers.add(fullMarker);
           }
         } catch (e) {
-          print('⚠️ Could not load full data for ${marker.id}: $e');
+          if (kDebugMode) {
+            print('⚠️ Could not load full data for ${marker.id}: $e');
+          }
         }
       }
 
-      print('✅ Loaded full data for ${fullMarkers.length} markers');
+      if (kDebugMode) {
+        print('✅ Loaded full data for ${fullMarkers.length} markers');
+      }
 
       if (fullMarkers.isEmpty) {
-        print('⚠️ No markers with full data to sync');
+        if (kDebugMode) {
+          print('⚠️ No markers with full data to sync');
+        }
         _updateSyncStatus(SyncStatus.failed);
         _autoSyncRunning = false;
         return;
@@ -582,50 +765,76 @@ class ApiService {
       final failed = result['failed'] as int;
       final results = result['results'] as List<dynamic>?;
 
-      print('✅ Isolate returned: $success success, $failed failed');
+      if (kDebugMode) {
+        print('✅ Isolate returned: $success success, $failed failed');
+      }
 
       // ✅ Step 4: Update database in MAIN THREAD based on results
       if (results != null && results.isNotEmpty) {
-        print('🔄 Updating database for synced markers...');
+        if (kDebugMode) {
+          print('🔄 Updating database for synced markers...');
+        }
 
         for (var r in results) {
           final markerId = r['markerId'] as String;
           final status = r['status'] as String;
 
           if (status == 'success') {
-            print('  💾 Marking $markerId as synced');
+            if (kDebugMode) {
+              print('  💾 Marking $markerId as synced');
+            }
             await _databaseService.markMarkerAsSynced(markerId, markerId);
-            print('  ✅ $markerId is now synced in database');
+            if (kDebugMode) {
+              print('  ✅ $markerId is now synced in database');
+            }
           } else if (status == 'failed') {
-            print('  ❌ $markerId failed (${r['statusCode']}): ${r['error']}');
+            if (kDebugMode) {
+              print('  ❌ $markerId failed (${r['statusCode']}): ${r['error']}');
+            }
           } else {
-            print('  ⚠️ $markerId error: ${r['error']}');
+            if (kDebugMode) {
+              print('  ⚠️ $markerId error: ${r['error']}');
+            }
           }
         }
 
-        print('📊 Sync Results Summary:');
+        if (kDebugMode) {
+          print('📊 Sync Results Summary:');
+        }
         for (var r in results) {
           final status = r['status'];
           final markerId = r['markerId'];
           if (status == 'success') {
-            print('  ✅ $markerId - SYNCED');
+            if (kDebugMode) {
+              print('  ✅ $markerId - SYNCED');
+            }
           } else if (status == 'failed') {
-            print('  ❌ $markerId - FAILED (${r['statusCode']}): ${r['error']}');
+            if (kDebugMode) {
+              print('  ❌ $markerId - FAILED (${r['statusCode']}): ${r['error']}');
+            }
           } else {
-            print('  ⚠️ $markerId - ERROR: ${r['error']}');
+            if (kDebugMode) {
+              print('  ⚠️ $markerId - ERROR: ${r['error']}');
+            }
           }
         }
       }
 
       // ✅ Check pending count AFTER database updates
       final pendingNow = await _databaseService.getSyncQueueCount();
-      print('📊 Pending after sync: $pendingNow');
+      if (kDebugMode) {
+        print('📊 Pending after sync: $pendingNow');
+      }
 
       _updateSyncStatus(failed == 0 ? SyncStatus.synced : SyncStatus.failed);
       _autoSyncRunning = false;
     } catch (e) {
-      print('❌ Error during sync: $e');
-      print('❌ Stack: ${StackTrace.current}');
+      if (kDebugMode) {
+        print('❌ Error during sync: $e');
+      }
+      if (kDebugMode) {
+        print('❌ Stack: ${StackTrace.current}');
+      }
       _updateSyncStatus(SyncStatus.failed);
       _autoSyncRunning = false;
     }
@@ -638,8 +847,12 @@ class ApiService {
     final baseUrl = params['baseUrl'] as String;
     final jobId = (params['jobId'] as num?)?.toInt() ?? 0;
 
-    print('🔄 [Isolate] Starting sync with JOB ID: $jobId');
-    print('🔄 [Isolate] Syncing ${markers.length} markers (FULL DATA)');
+    if (kDebugMode) {
+      print('🔄 [Isolate] Starting sync with JOB ID: $jobId');
+    }
+    if (kDebugMode) {
+      print('🔄 [Isolate] Syncing ${markers.length} markers (FULL DATA)');
+    }
 
     int successCount = 0;
     int failureCount = 0;
@@ -647,15 +860,19 @@ class ApiService {
 
     for (final marker in markers) {
       try {
-        print('🔄 [Isolate] Syncing marker: ${marker.id}');
+        if (kDebugMode) {
+          print('🔄 [Isolate] Syncing marker: ${marker.id}');
+        }
 
         // Set JOBID for tracking
         marker.JOBID = jobId;
 
         // Get full JSON with all data (photos, polylines)
         final markerJson = marker.toJson();
-        print(
-            '📤 [Isolate] Sending marker with ${marker.photos.length} photos and ${marker.polylinePoints?.length ?? 0} polyline points');
+        if (kDebugMode) {
+          print(
+              '📤 [Isolate] Sending marker with ${marker.photos.length} photos and ${marker.polylinePoints?.length ?? 0} polyline points');
+        }
 
         final response = await http
             .post(
@@ -666,7 +883,9 @@ class ApiService {
             .timeout(const Duration(seconds: 30));
 
         if (response.statusCode == 201 || response.statusCode == 200) {
-          print('✅ [Isolate] SUCCESS: ${marker.id}');
+          if (kDebugMode) {
+            print('✅ [Isolate] SUCCESS: ${marker.id}');
+          }
           successCount++;
           syncResults.add({
             'markerId': marker.id,
@@ -674,8 +893,12 @@ class ApiService {
             'statusCode': response.statusCode,
           });
         } else {
-          print('❌ [Isolate] FAILED: ${marker.id} (${response.statusCode})');
-          print('📄 [Isolate] Response: ${response.body}');
+          if (kDebugMode) {
+            print('❌ [Isolate] FAILED: ${marker.id} (${response.statusCode})');
+          }
+          if (kDebugMode) {
+            print('📄 [Isolate] Response: ${response.body}');
+          }
           failureCount++;
           syncResults.add({
             'markerId': marker.id,
@@ -685,7 +908,9 @@ class ApiService {
           });
         }
       } catch (e) {
-        print('❌ [Isolate] ERROR: ${marker.id} - $e');
+        if (kDebugMode) {
+          print('❌ [Isolate] ERROR: ${marker.id} - $e');
+        }
         failureCount++;
         syncResults.add({
           'markerId': marker.id,
@@ -700,8 +925,10 @@ class ApiService {
         .get(Uri.parse(geometryUrl))
         .timeout(const Duration(seconds: 60));
 
-    print(
-        '✅ [Isolate] Sync complete: $successCount success, $failureCount failed');
+    if (kDebugMode) {
+      print(
+          '✅ [Isolate] Sync complete: $successCount success, $failureCount failed');
+    }
 
     return {
       'success': successCount,

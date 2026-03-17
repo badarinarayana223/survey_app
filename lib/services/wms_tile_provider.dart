@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:async';
 import 'dart:ui' as ui;
 import 'dart:io';
@@ -64,11 +63,15 @@ class WMSTileProvider extends TileProvider {
       baseUrl: baseUrl,
       onFailure: (failedUrl) {
         _failedUrls.add(failedUrl);
-        print('⚠️ WMS tile cached as failed: $failedUrl');
+        if (kDebugMode) {
+          print('⚠️ WMS tile cached as failed: $failedUrl');
+        }
       },
       onBaseUrlDead: (deadBase) {
         _deadBaseUrls.add(deadBase);
-        print('🔴 WMS base URL marked dead (no more requests): $deadBase');
+        if (kDebugMode) {
+          print('🔴 WMS base URL marked dead (no more requests): $deadBase');
+        }
       },
     );
   }
@@ -77,7 +80,9 @@ class WMSTileProvider extends TileProvider {
   static void clearFailedCache() {
     _failedUrls.clear();
     _deadBaseUrls.clear();
-    print('🔄 WMS failed URL cache cleared');
+    if (kDebugMode) {
+      print('🔄 WMS failed URL cache cleared');
+    }
   }
 
   Map<String, double> _tileToBbox(int z, int x, int y) {
@@ -153,7 +158,9 @@ class _WMSImageProvider extends ImageProvider<_WMSImageProvider> {
         final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
         return decode(buffer);
       } else {
-        print('⚠️ WMS HTTP ${response.statusCode} for tile');
+        if (kDebugMode) {
+          print('⚠️ WMS HTTP ${response.statusCode} for tile');
+        }
         onFailure(url);
 
         // ✅ Mark entire base URL dead on server errors (not just 404)
@@ -165,19 +172,27 @@ class _WMSImageProvider extends ImageProvider<_WMSImageProvider> {
       }
     } on SocketException catch (e) {
       // ✅ Server completely unreachable → mark base URL dead
-      print('🔴 WMS unreachable (SocketException): $baseUrl → $e');
+      if (kDebugMode) {
+        print('🔴 WMS unreachable (SocketException): $baseUrl → $e');
+      }
       onFailure(url);
       onBaseUrlDead(baseUrl);
     } on TimeoutException catch (e) {
-      print('⏱️ WMS timeout: $url → $e');
+      if (kDebugMode) {
+        print('⏱️ WMS timeout: $url → $e');
+      }
       onFailure(url);
       onBaseUrlDead(baseUrl);
     } on HandshakeException catch (e) {
-      print('🔒 WMS SSL error: $url → $e');
+      if (kDebugMode) {
+        print('🔒 WMS SSL error: $url → $e');
+      }
       onFailure(url);
       onBaseUrlDead(baseUrl);
     } catch (e) {
-      print('❌ WMS error: $url → $e');
+      if (kDebugMode) {
+        print('❌ WMS error: $url → $e');
+      }
       onFailure(url);
     }
 

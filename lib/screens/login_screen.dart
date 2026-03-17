@@ -272,14 +272,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     TextField(
                       controller: _apiUrlController,
                       style: const TextStyle(color: Colors.black),
-                      decoration: InputDecoration(
+                      decoration: const InputDecoration(
                         labelText: 'API URL',
-                        labelStyle: const TextStyle(color: Colors.black),
+                        labelStyle: TextStyle(color: Colors.black),
                         hintText: 'https://api.example.com',
                         border: OutlineInputBorder(),
                       ),
                     ),
-                    SizedBox(height: 24),
+                    const SizedBox(height: 24),
 
                     // Login Button
                     GradientButton(

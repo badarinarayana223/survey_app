@@ -1,5 +1,6 @@
 
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter/foundation.dart';
 import 'dart:convert';
 import '../models/marker_data.dart';
 
@@ -15,7 +16,9 @@ class StorageService {
       final jsonList = markers.map((m) => jsonEncode(m.toJson())).toList();
       await prefs.setStringList(_markersKey, jsonList);
     } catch (e) {
-      print('Error saving marker: $e');
+      if (kDebugMode) {
+        print('Error saving marker: $e');
+      }
     }
   }
 
@@ -28,7 +31,9 @@ class StorageService {
           .map((json) => MarkerData.fromJson(jsonDecode(json)))
           .toList();
     } catch (e) {
-      print('Error loading markers: $e');
+      if (kDebugMode) {
+        print('Error loading markers: $e');
+      }
       return [];
     }
   }
@@ -42,7 +47,9 @@ class StorageService {
       final jsonList = markers.map((m) => jsonEncode(m.toJson())).toList();
       await prefs.setStringList(_markersKey, jsonList);
     } catch (e) {
-      print('Error deleting marker: $e');
+      if (kDebugMode) {
+        print('Error deleting marker: $e');
+      }
     }
   }
 
@@ -58,7 +65,9 @@ class StorageService {
         await prefs.setStringList(_markersKey, jsonList);
       }
     } catch (e) {
-      print('Error updating marker: $e');
+      if (kDebugMode) {
+        print('Error updating marker: $e');
+      }
     }
   }
 }

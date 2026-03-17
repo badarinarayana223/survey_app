@@ -1,10 +1,8 @@
 import 'package:sqflite/sqflite.dart';
-import 'package:path/path.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'dart:convert';
-import 'dart:io';
 import '../models/marker_data.dart';
-import 'package:latlong2/latlong.dart';
 
 class DatabaseService {
   static final DatabaseService _instance = DatabaseService._internal();
@@ -27,12 +25,16 @@ class DatabaseService {
   /// ✅ OPTIMIZED: Proper initialization with version management
   Future<Database> _initDatabase() async {
     try {
-      print('🔧 Initializing database...');
+      if (kDebugMode) {
+        print('🔧 Initializing database...');
+      }
 
       final directory = await getApplicationDocumentsDirectory();
       final path = '${directory.path}/kptcl_survey.db';
 
-      print('📁 Database path: $path');
+      if (kDebugMode) {
+        print('📁 Database path: $path');
+      }
 
       // ✅ IMPORTANT: Version 2 includes 3-table normalized schema
       final database = await openDatabase(
@@ -42,10 +44,14 @@ class DatabaseService {
         onUpgrade: _onUpgrade, // ✅ Handles existing databases
       );
 
-      print('✅ Database initialized successfully');
+      if (kDebugMode) {
+        print('✅ Database initialized successfully');
+      }
       return database;
     } catch (e) {
-      print('❌ Database initialization error: $e');
+      if (kDebugMode) {
+        print('❌ Database initialization error: $e');
+      }
       rethrow;
     }
   }
@@ -53,7 +59,9 @@ class DatabaseService {
   /// ✅ CREATE TABLES - All tables for normalized schema
   Future<void> _onCreate(Database db, int version) async {
     try {
-      print('📝 Creating database tables (version $version)...');
+      if (kDebugMode) {
+        print('📝 Creating database tables (version $version)...');
+      }
 
       // Main markers table - OPTIMIZED: no large TEXT fields
       await db.execute('''
@@ -125,9 +133,13 @@ class DatabaseService {
       await db.execute(
           'CREATE INDEX IF NOT EXISTS idx_sync_queue_synced ON sync_queue(isSynced)');
 
-      print('✅ Tables created successfully');
+      if (kDebugMode) {
+        print('✅ Tables created successfully');
+      }
     } catch (e) {
-      print('❌ Error creating tables: $e');
+      if (kDebugMode) {
+        print('❌ Error creating tables: $e');
+      }
       rethrow;
     }
   }
@@ -135,11 +147,15 @@ class DatabaseService {
   /// ✅ Handle database upgrades - MIGRATION FROM OLD SCHEMA
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
     try {
-      print('🔄 Database upgrade: version $oldVersion → $newVersion');
+      if (kDebugMode) {
+        print('🔄 Database upgrade: version $oldVersion → $newVersion');
+      }
 
       if (oldVersion < 2) {
-        print(
-            '📋 Upgrading from v1 to v2: Adding marker_photos and marker_polylines tables...');
+        if (kDebugMode) {
+          print(
+              '📋 Upgrading from v1 to v2: Adding marker_photos and marker_polylines tables...');
+        }
 
         // ✅ Check what old schema looks like
         List<Map<String, dynamic>> tableInfo = [];
@@ -152,30 +168,45 @@ class DatabaseService {
           hasPolylineColumn =
               tableInfo.any((col) => col['name'] == 'polylinePoints');
 
-          print(
-              '📊 Old schema columns: ${tableInfo.map((c) => c['name']).join(", ")}');
+          if (kDebugMode) {
+            print(
+                '📊 Old schema columns: ${tableInfo.map((c) => c['name']).join(", ")}');
+          }
           if (hasPhotosColumn) print('  ✓ Has photos column (will migrate)');
-          if (hasPolylineColumn)
-            print('  ✓ Has polylinePoints column (will migrate)');
+          if (hasPolylineColumn) {
+            if (kDebugMode) {
+              print('  ✓ Has polylinePoints column (will migrate)');
+            }
+          }
         } catch (e) {
-          print('⚠️ Could not read old schema: $e');
+          if (kDebugMode) {
+            print('⚠️ Could not read old schema: $e');
+          }
         }
 
         // ✅ Get all existing markers before schema change
         List<Map<String, dynamic>> oldMarkers = [];
         try {
           oldMarkers = await db.query('markers');
-          print('📊 Found ${oldMarkers.length} markers to migrate');
+          if (kDebugMode) {
+            print('📊 Found ${oldMarkers.length} markers to migrate');
+          }
         } catch (e) {
-          print('⚠️ No markers found: $e');
+          if (kDebugMode) {
+            print('⚠️ No markers found: $e');
+          }
         }
 
         // ✅ Step 1: Rename old markers table (backup)
         try {
           await db.execute('ALTER TABLE markers RENAME TO markers_old');
-          print('✅ Renamed old markers table to markers_old');
+          if (kDebugMode) {
+            print('✅ Renamed old markers table to markers_old');
+          }
         } catch (e) {
-          print('⚠️ Could not rename table: $e');
+          if (kDebugMode) {
+            print('⚠️ Could not rename table: $e');
+          }
         }
 
         // ✅ Step 2: Create new schema with 3 tables
@@ -218,15 +249,21 @@ class DatabaseService {
             )
           ''');
 
-          print('✅ Created new marker_photos and marker_polylines tables');
+          if (kDebugMode) {
+            print('✅ Created new marker_photos and marker_polylines tables');
+          }
         } catch (e) {
-          print('❌ Error creating new tables: $e');
+          if (kDebugMode) {
+            print('❌ Error creating new tables: $e');
+          }
           rethrow;
         }
 
         // ✅ Step 3: Migrate data from old schema to new schema
         if (oldMarkers.isNotEmpty) {
-          print('🔄 Migrating ${oldMarkers.length} markers to new schema...');
+          if (kDebugMode) {
+            print('🔄 Migrating ${oldMarkers.length} markers to new schema...');
+          }
           int migratedCount = 0;
           int photoCount = 0;
           int polylineCount = 0;
@@ -274,7 +311,9 @@ class DatabaseService {
                     }
                   }
                 } catch (e) {
-                  print('  ⚠️ Error migrating photos for $id: $e');
+                  if (kDebugMode) {
+                    print('  ⚠️ Error migrating photos for $id: $e');
+                  }
                 }
               }
 
@@ -291,16 +330,22 @@ class DatabaseService {
                     polylineCount++;
                   }
                 } catch (e) {
-                  print('  ⚠️ Error migrating polyline for $id: $e');
+                  if (kDebugMode) {
+                    print('  ⚠️ Error migrating polyline for $id: $e');
+                  }
                 }
               }
             } catch (e) {
-              print('  ❌ Error migrating marker ${oldMarker['id']}: $e');
+              if (kDebugMode) {
+                print('  ❌ Error migrating marker ${oldMarker['id']}: $e');
+              }
             }
           }
 
-          print(
-              '✅ Migration complete: $migratedCount markers, $photoCount photos, $polylineCount polylines');
+          if (kDebugMode) {
+            print(
+                '✅ Migration complete: $migratedCount markers, $photoCount photos, $polylineCount polylines');
+          }
         }
 
         // ✅ Step 4: Create indexes
@@ -315,24 +360,38 @@ class DatabaseService {
               'CREATE INDEX IF NOT EXISTS idx_marker_photos ON marker_photos(markerId)');
           await db.execute(
               'CREATE INDEX IF NOT EXISTS idx_marker_polylines ON marker_polylines(markerId)');
-          print('✅ Indexes created');
+          if (kDebugMode) {
+            print('✅ Indexes created');
+          }
         } catch (e) {
-          print('⚠️ Error creating indexes: $e');
+          if (kDebugMode) {
+            print('⚠️ Error creating indexes: $e');
+          }
         }
 
         // ✅ Step 5: Drop old backup table
         try {
           await db.execute('DROP TABLE IF EXISTS markers_old');
-          print('✅ Removed old markers_old table (cleanup)');
+          if (kDebugMode) {
+            print('✅ Removed old markers_old table (cleanup)');
+          }
         } catch (e) {
-          print('⚠️ Could not drop old table: $e');
+          if (kDebugMode) {
+            print('⚠️ Could not drop old table: $e');
+          }
         }
 
-        print('✅ Migration from v1 to v2 complete!');
+        if (kDebugMode) {
+          print('✅ Migration from v1 to v2 complete!');
+        }
       }
     } catch (e) {
-      print('❌ Error during upgrade: $e');
-      print('❌ Stack: ${StackTrace.current}');
+      if (kDebugMode) {
+        print('❌ Error during upgrade: $e');
+      }
+      if (kDebugMode) {
+        print('❌ Stack: ${StackTrace.current}');
+      }
       rethrow;
     }
   }
@@ -343,7 +402,9 @@ class DatabaseService {
   Future<int> insertMarker(MarkerData markerData) async {
     try {
       final db = await database;
-      print('💾 Saving marker: ${markerData.id}');
+      if (kDebugMode) {
+        print('💾 Saving marker: ${markerData.id}');
+      }
 
       // ✅ Step 1: Insert compact marker record
       await db.insert(
@@ -351,7 +412,9 @@ class DatabaseService {
         markerData.toMap(),
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
-      print('  ✅ Marker record saved');
+      if (kDebugMode) {
+        print('  ✅ Marker record saved');
+      }
 
       // ✅ Step 2: Insert photos separately using new method
       if (markerData.photos.isNotEmpty) {
@@ -363,7 +426,9 @@ class DatabaseService {
             conflictAlgorithm: ConflictAlgorithm.replace,
           );
         }
-        print('  ✅ ${photoRecords.length} photos saved');
+        if (kDebugMode) {
+          print('  ✅ ${photoRecords.length} photos saved');
+        }
       } else {
         // Delete any existing photos for this marker
         await db.delete(
@@ -383,8 +448,10 @@ class DatabaseService {
             polylineRecord,
             conflictAlgorithm: ConflictAlgorithm.replace,
           );
-          print(
-              '  ✅ Polyline saved (${markerData.polylinePoints!.length} points)');
+          if (kDebugMode) {
+            print(
+                '  ✅ Polyline saved (${markerData.polylinePoints!.length} points)');
+          }
         }
       } else {
         // Delete any existing polyline for this marker
@@ -395,10 +462,14 @@ class DatabaseService {
         );
       }
 
-      print('✅ Marker saved successfully (with photos and polylines)');
+      if (kDebugMode) {
+        print('✅ Marker saved successfully (with photos and polylines)');
+      }
       return 1;
     } catch (e) {
-      print('❌ Error saving marker: $e');
+      if (kDebugMode) {
+        print('❌ Error saving marker: $e');
+      }
       rethrow;
     }
   }
@@ -408,7 +479,9 @@ class DatabaseService {
     try {
       final db = await database;
 
-      print('🔄 Updating marker: ${markerData.id}');
+      if (kDebugMode) {
+        print('🔄 Updating marker: ${markerData.id}');
+      }
 
       // Update compact marker record
       await db.update(
@@ -459,9 +532,13 @@ class DatabaseService {
         }
       }
 
-      print('✅ Marker updated: ${markerData.id}');
+      if (kDebugMode) {
+        print('✅ Marker updated: ${markerData.id}');
+      }
     } catch (e) {
-      print('❌ Error updating marker: $e');
+      if (kDebugMode) {
+        print('❌ Error updating marker: $e');
+      }
       rethrow;
     }
   }
@@ -470,7 +547,9 @@ class DatabaseService {
   Future<int> deleteMarker(String id) async {
     try {
       final db = await database;
-      print('🗑️ Deleting marker: $id');
+      if (kDebugMode) {
+        print('🗑️ Deleting marker: $id');
+      }
 
       // Delete photos
       await db.delete(
@@ -478,7 +557,9 @@ class DatabaseService {
         where: 'markerId = ?',
         whereArgs: [id],
       );
-      print('  ✅ Photos deleted');
+      if (kDebugMode) {
+        print('  ✅ Photos deleted');
+      }
 
       // Delete polylines
       await db.delete(
@@ -486,7 +567,9 @@ class DatabaseService {
         where: 'markerId = ?',
         whereArgs: [id],
       );
-      print('  ✅ Polylines deleted');
+      if (kDebugMode) {
+        print('  ✅ Polylines deleted');
+      }
 
       // Delete marker record
       final result = await db.delete(
@@ -495,10 +578,14 @@ class DatabaseService {
         whereArgs: [id],
       );
 
-      print('✅ Marker and related data deleted');
+      if (kDebugMode) {
+        print('✅ Marker and related data deleted');
+      }
       return result;
     } catch (e) {
-      print('❌ Error deleting marker: $e');
+      if (kDebugMode) {
+        print('❌ Error deleting marker: $e');
+      }
       rethrow;
     }
   }
@@ -508,7 +595,9 @@ class DatabaseService {
     try {
       final db = await database;
 
-      print('🔄 Updating sync status for: $id - $isSynced');
+      if (kDebugMode) {
+        print('🔄 Updating sync status for: $id - $isSynced');
+      }
 
       final result = await db.update(
         'markers',
@@ -520,10 +609,14 @@ class DatabaseService {
         whereArgs: [id],
       );
 
-      print('✅ Sync status updated');
+      if (kDebugMode) {
+        print('✅ Sync status updated');
+      }
       return result;
     } catch (e) {
-      print('❌ Error updating sync status: $e');
+      if (kDebugMode) {
+        print('❌ Error updating sync status: $e');
+      }
       rethrow;
     }
   }
@@ -554,7 +647,9 @@ class DatabaseService {
       if (result.isEmpty) return null;
       return MarkerData.fromMap(result.first);
     } catch (e) {
-      print('❌ Error getting marker: $e');
+      if (kDebugMode) {
+        print('❌ Error getting marker: $e');
+      }
       return null;
     }
   }
@@ -601,7 +696,9 @@ class DatabaseService {
     try {
       final db = await database;
 
-      print('📖 Fetching all markers with polylines...');
+      if (kDebugMode) {
+        print('📖 Fetching all markers with polylines...');
+      }
 
       // Query base markers
       final maps = await db.query(
@@ -640,21 +737,29 @@ class DatabaseService {
             final polylineJson = polylines.first['polylinePoints'] as String?;
             if (polylineJson != null) {
               marker = marker.withPolylines(polylineJson);
-              print(
-                  '  ✅ Loaded polyline for $markerId (${polylineJson.length} chars)');
+              if (kDebugMode) {
+                print(
+                    '  ✅ Loaded polyline for $markerId (${polylineJson.length} chars)');
+              }
             }
           }
         } catch (e) {
-          print('⚠️ Error loading polyline for $markerId: $e');
+          if (kDebugMode) {
+            print('⚠️ Error loading polyline for $markerId: $e');
+          }
         }
 
         markers.add(marker);
       }
 
-      print('✅ Fetched ${markers.length} markers with polylines');
+      if (kDebugMode) {
+        print('✅ Fetched ${markers.length} markers with polylines');
+      }
       return markers;
     } catch (e) {
-      print('❌ Error fetching markers: $e');
+      if (kDebugMode) {
+        print('❌ Error fetching markers: $e');
+      }
       return [];
     }
   }
@@ -665,7 +770,9 @@ class DatabaseService {
     try {
       final db = await database;
 
-      print('📖 Fetching full marker: $markerId');
+      if (kDebugMode) {
+        print('📖 Fetching full marker: $markerId');
+      }
 
       // Step 1: Load base marker (compact)
       final result = await db.query(
@@ -688,12 +795,16 @@ class DatabaseService {
       );
 
       if (result.isEmpty) {
-        print('⚠️ Marker not found: $markerId');
+        if (kDebugMode) {
+          print('⚠️ Marker not found: $markerId');
+        }
         return null;
       }
 
       var marker = MarkerData.fromMap(result.first);
-      print('  ✅ Base marker loaded');
+      if (kDebugMode) {
+        print('  ✅ Base marker loaded');
+      }
 
       // Step 2: Load photos
       final photos = await db.query(
@@ -704,7 +815,9 @@ class DatabaseService {
       );
       if (photos.isNotEmpty) {
         marker = marker.withPhotos(photos);
-        print('  ✅ Loaded ${photos.length} photos');
+        if (kDebugMode) {
+          print('  ✅ Loaded ${photos.length} photos');
+        }
       }
 
       // Step 3: Load polyline
@@ -716,13 +829,19 @@ class DatabaseService {
       if (polylines.isNotEmpty) {
         final polylineJson = polylines.first['polylinePoints'] as String;
         marker = marker.withPolylines(polylineJson);
-        print('  ✅ Loaded polyline');
+        if (kDebugMode) {
+          print('  ✅ Loaded polyline');
+        }
       }
 
-      print('✅ Full marker loaded: $markerId');
+      if (kDebugMode) {
+        print('✅ Full marker loaded: $markerId');
+      }
       return marker;
     } catch (e) {
-      print('❌ Error getting full marker: $e');
+      if (kDebugMode) {
+        print('❌ Error getting full marker: $e');
+      }
       return null;
     }
   }
@@ -751,7 +870,9 @@ class DatabaseService {
       );
       return result.map((map) => MarkerData.fromMap(map)).toList();
     } catch (e) {
-      print('❌ Error getting markers by type: $e');
+      if (kDebugMode) {
+        print('❌ Error getting markers by type: $e');
+      }
       return [];
     }
   }
@@ -777,10 +898,14 @@ class DatabaseService {
       );
 
       final markers = result.map((map) => MarkerData.fromMap(map)).toList();
-      print('📊 Found ${markers.length} unsynced markers');
+      if (kDebugMode) {
+        print('📊 Found ${markers.length} unsynced markers');
+      }
       return markers;
     } catch (e) {
-      print('❌ Error getting unsynced markers: $e');
+      if (kDebugMode) {
+        print('❌ Error getting unsynced markers: $e');
+      }
       return [];
     }
   }
@@ -809,7 +934,9 @@ class DatabaseService {
       );
       return result.map((map) => MarkerData.fromMap(map)).toList();
     } catch (e) {
-      print('❌ Error getting linked markers: $e');
+      if (kDebugMode) {
+        print('❌ Error getting linked markers: $e');
+      }
       return [];
     }
   }
@@ -839,9 +966,13 @@ class DatabaseService {
         },
         conflictAlgorithm: ConflictAlgorithm.replace,
       );
-      print('✅ Added to sync queue: $syncId');
+      if (kDebugMode) {
+        print('✅ Added to sync queue: $syncId');
+      }
     } catch (e) {
-      print('❌ Error adding to sync queue: $e');
+      if (kDebugMode) {
+        print('❌ Error adding to sync queue: $e');
+      }
     }
   }
 
@@ -856,7 +987,9 @@ class DatabaseService {
         orderBy: 'createdAt ASC',
       );
     } catch (e) {
-      print('❌ Error getting pending sync requests: $e');
+      if (kDebugMode) {
+        print('❌ Error getting pending sync requests: $e');
+      }
       return [];
     }
   }
@@ -874,9 +1007,13 @@ class DatabaseService {
         where: 'id = ?',
         whereArgs: [syncId],
       );
-      print('✅ Marked sync request as completed: $syncId');
+      if (kDebugMode) {
+        print('✅ Marked sync request as completed: $syncId');
+      }
     } catch (e) {
-      print('❌ Error marking sync request as completed: $e');
+      if (kDebugMode) {
+        print('❌ Error marking sync request as completed: $e');
+      }
     }
   }
 
@@ -894,9 +1031,13 @@ class DatabaseService {
         where: 'id = ?',
         whereArgs: [markerId],
       );
-      print('✅ Marked marker as synced: $markerId');
+      if (kDebugMode) {
+        print('✅ Marked marker as synced: $markerId');
+      }
     } catch (e) {
-      print('❌ Error marking marker as synced: $e');
+      if (kDebugMode) {
+        print('❌ Error marking marker as synced: $e');
+      }
     }
   }
 
@@ -926,9 +1067,13 @@ class DatabaseService {
         where: 'id = ?',
         whereArgs: [syncId],
       );
-      print('⚠️ Recorded sync error for: $syncId');
+      if (kDebugMode) {
+        print('⚠️ Recorded sync error for: $syncId');
+      }
     } catch (e) {
-      print('❌ Error recording sync error: $e');
+      if (kDebugMode) {
+        print('❌ Error recording sync error: $e');
+      }
     }
   }
 
@@ -942,9 +1087,13 @@ class DatabaseService {
       await db.delete('marker_polylines');
       await db.delete('markers');
       await db.delete('sync_queue');
-      print('✅ All data cleared');
+      if (kDebugMode) {
+        print('✅ All data cleared');
+      }
     } catch (e) {
-      print('❌ Error clearing data: $e');
+      if (kDebugMode) {
+        print('❌ Error clearing data: $e');
+      }
     }
   }
 
@@ -955,7 +1104,9 @@ class DatabaseService {
       final result = await db.rawQuery('SELECT COUNT(*) as count FROM markers');
       return Sqflite.firstIntValue(result) ?? 0;
     } catch (e) {
-      print('❌ Error getting marker count: $e');
+      if (kDebugMode) {
+        print('❌ Error getting marker count: $e');
+      }
       return 0;
     }
   }
@@ -968,7 +1119,9 @@ class DatabaseService {
           .rawQuery('SELECT COUNT(*) as count FROM markers WHERE isSynced = 1');
       return Sqflite.firstIntValue(result) ?? 0;
     } catch (e) {
-      print('❌ Error getting synced marker count: $e');
+      if (kDebugMode) {
+        print('❌ Error getting synced marker count: $e');
+      }
       return 0;
     }
   }
@@ -981,7 +1134,9 @@ class DatabaseService {
           .rawQuery('SELECT COUNT(*) as count FROM markers WHERE isSynced = 0');
       return Sqflite.firstIntValue(result) ?? 0;
     } catch (e) {
-      print('❌ Error getting unsynced marker count: $e');
+      if (kDebugMode) {
+        print('❌ Error getting unsynced marker count: $e');
+      }
       return 0;
     }
   }
@@ -995,10 +1150,14 @@ class DatabaseService {
           .rawQuery('SELECT COUNT(*) as count FROM markers WHERE isSynced = 0');
 
       final count = Sqflite.firstIntValue(result) ?? 0;
-      print('📊 Pending sync count: $count');
+      if (kDebugMode) {
+        print('📊 Pending sync count: $count');
+      }
       return count;
     } catch (e) {
-      print('❌ Error getting sync queue count: $e');
+      if (kDebugMode) {
+        print('❌ Error getting sync queue count: $e');
+      }
       return 0;
     }
   }
@@ -1009,10 +1168,14 @@ class DatabaseService {
       if (_database != null) {
         await _database!.close();
         _database = null;
-        print('🔐 Database closed');
+        if (kDebugMode) {
+          print('🔐 Database closed');
+        }
       }
     } catch (e) {
-      print('❌ Error closing database: $e');
+      if (kDebugMode) {
+        print('❌ Error closing database: $e');
+      }
     }
   }
 }

@@ -17,13 +17,17 @@ class PickListApiService {
     if (_baseUrl.isEmpty) {
       _baseUrl = _apiUrl;
     }
-    print('🔗 Loaded PickList API URL: $_apiUrl');
+    if (kDebugMode) {
+      print('🔗 Loaded PickList API URL: $_apiUrl');
+    }
   }
 
   // ✅ Async initialization - CALL THIS AFTER LOGIN
   static Future<PickListApiService> initializeAsync() async {
     await _instance.init();
-    print('✅ PickListApiService initialized with URL: ${_instance._baseUrl}');
+    if (kDebugMode) {
+      print('✅ PickListApiService initialized with URL: ${_instance._baseUrl}');
+    }
     return _instance;
   }
 
@@ -44,7 +48,9 @@ class PickListApiService {
       }
     }
 
-    print('✅ PickList API Base URL: ${_instance._baseUrl}');
+    if (kDebugMode) {
+      print('✅ PickList API Base URL: ${_instance._baseUrl}');
+    }
     return _instance;
   }
 
@@ -56,17 +62,23 @@ class PickListApiService {
   Future<Map<String, Map<String, List<PickListValidation>>>?>
       getAllPickLists() async {
     try {
-      print('🌐 Fetching all picklists from server...');
+      if (kDebugMode) {
+        print('🌐 Fetching all picklists from server...');
+      }
 
       final url = '$_baseUrl/Markers/GetDropDowns';
-      print('📤 GET URL: $url');
+      if (kDebugMode) {
+        print('📤 GET URL: $url');
+      }
 
       final response = await http.get(
         Uri.parse(url),
         headers: {'Content-Type': 'application/json'},
       ).timeout(const Duration(seconds: 30));
 
-      print('📥 Response Status: ${response.statusCode}');
+      if (kDebugMode) {
+        print('📥 Response Status: ${response.statusCode}');
+      }
 
       if (response.statusCode == 200) {
         final responseData = jsonDecode(response.body);
@@ -98,16 +110,24 @@ class PickListApiService {
             grouped[table]![field]!.add(picklist);
           }
 
-          print('✅ Fetched ${allPicklists.length} picklists');
+          if (kDebugMode) {
+            print('✅ Fetched ${allPicklists.length} picklists');
+          }
           return grouped;
         }
       }
 
-      print('❌ Failed to fetch picklists: ${response.statusCode}');
-      print('📄 Response: ${response.body}');
+      if (kDebugMode) {
+        print('❌ Failed to fetch picklists: ${response.statusCode}');
+      }
+      if (kDebugMode) {
+        print('📄 Response: ${response.body}');
+      }
       return null;
     } catch (e) {
-      print('❌ Error fetching picklists: $e');
+      if (kDebugMode) {
+        print('❌ Error fetching picklists: $e');
+      }
       return null;
     }
   }
@@ -116,17 +136,23 @@ class PickListApiService {
   Future<List<DropdownMenuItem<String?>>> getDropdownMenuItems(
       String tableName, String fieldName) async {
     try {
-      print('🌐 Fetching dropdown items for: $tableName.$fieldName');
+      if (kDebugMode) {
+        print('🌐 Fetching dropdown items for: $tableName.$fieldName');
+      }
 
       final url = '$_baseUrl/Markers/$tableName/$fieldName';
-      print('📤 GET URL: $url');
+      if (kDebugMode) {
+        print('📤 GET URL: $url');
+      }
 
       final response = await http.get(
         Uri.parse(url),
         headers: {'Content-Type': 'application/json'},
       ).timeout(const Duration(seconds: 30));
 
-      print('📥 Response Status: ${response.statusCode}');
+      if (kDebugMode) {
+        print('📥 Response Status: ${response.statusCode}');
+      }
 
       if (response.statusCode == 200) {
         final responseData = jsonDecode(response.body);
@@ -146,14 +172,18 @@ class PickListApiService {
                   ))
               .toList();
 
-          print('✅ Fetched ${items.length} dropdown items');
+          if (kDebugMode) {
+            print('✅ Fetched ${items.length} dropdown items');
+          }
           return items;
         }
       }
 
       return [];
     } catch (e) {
-      print('❌ Error fetching dropdown items: $e');
+      if (kDebugMode) {
+        print('❌ Error fetching dropdown items: $e');
+      }
       return [];
     }
   }
@@ -162,17 +192,23 @@ class PickListApiService {
   Future<List<PickListValidation>?> getPickListsByTable(
       String tableName) async {
     try {
-      print('🌐 Fetching picklists for table: $tableName');
+      if (kDebugMode) {
+        print('🌐 Fetching picklists for table: $tableName');
+      }
 
       final url = '$_baseUrl/picklist/$tableName';
-      print('📤 GET URL: $url');
+      if (kDebugMode) {
+        print('📤 GET URL: $url');
+      }
 
       final response = await http.get(
         Uri.parse(url),
         headers: {'Content-Type': 'application/json'},
       ).timeout(const Duration(seconds: 30));
 
-      print('📥 Response Status: ${response.statusCode}');
+      if (kDebugMode) {
+        print('📥 Response Status: ${response.statusCode}');
+      }
 
       if (response.statusCode == 200) {
         final responseData = jsonDecode(response.body);
@@ -184,16 +220,22 @@ class PickListApiService {
                   PickListValidation.fromJson(item as Map<String, dynamic>))
               .toList();
 
-          print(
-              '✅ Fetched ${picklists.length} picklists for table: $tableName');
+          if (kDebugMode) {
+            print(
+                '✅ Fetched ${picklists.length} picklists for table: $tableName');
+          }
           return picklists;
         }
       }
 
-      print('❌ Failed to fetch picklists: ${response.statusCode}');
+      if (kDebugMode) {
+        print('❌ Failed to fetch picklists: ${response.statusCode}');
+      }
       return null;
     } catch (e) {
-      print('❌ Error fetching picklists: $e');
+      if (kDebugMode) {
+        print('❌ Error fetching picklists: $e');
+      }
       return null;
     }
   }
@@ -202,17 +244,23 @@ class PickListApiService {
   Future<List<PickListValidation>?> getPickListsByTableAndField(
       String tableName, String fieldName) async {
     try {
-      print('🌐 Fetching picklists for: $tableName.$fieldName');
+      if (kDebugMode) {
+        print('🌐 Fetching picklists for: $tableName.$fieldName');
+      }
 
       final url = '$_baseUrl/picklist/$tableName/$fieldName';
-      print('📤 GET URL: $url');
+      if (kDebugMode) {
+        print('📤 GET URL: $url');
+      }
 
       final response = await http.get(
         Uri.parse(url),
         headers: {'Content-Type': 'application/json'},
       ).timeout(const Duration(seconds: 30));
 
-      print('📥 Response Status: ${response.statusCode}');
+      if (kDebugMode) {
+        print('📥 Response Status: ${response.statusCode}');
+      }
 
       if (response.statusCode == 200) {
         final responseData = jsonDecode(response.body);
@@ -224,14 +272,18 @@ class PickListApiService {
                   PickListValidation.fromJson(item as Map<String, dynamic>))
               .toList();
 
-          print('✅ Fetched ${picklists.length} picklists');
+          if (kDebugMode) {
+            print('✅ Fetched ${picklists.length} picklists');
+          }
           return picklists;
         }
       }
 
       return null;
     } catch (e) {
-      print('❌ Error fetching picklists: $e');
+      if (kDebugMode) {
+        print('❌ Error fetching picklists: $e');
+      }
       return null;
     }
   }
@@ -241,21 +293,33 @@ class PickListApiService {
   /// Sync all picklists from server to local database
   Future<bool> syncAllPickLists() async {
     try {
-      print('\n╔════════════════════════════════════════╗');
-      print('║ PICKLIST SYNCHRONIZATION STARTED       ║');
-      print('╚════════════════════════════════════════╝');
+      if (kDebugMode) {
+        print('\n╔════════════════════════════════════════╗');
+      }
+      if (kDebugMode) {
+        print('║ PICKLIST SYNCHRONIZATION STARTED       ║');
+      }
+      if (kDebugMode) {
+        print('╚════════════════════════════════════════╝');
+      }
 
       // Step 1: Fetch from server
-      print('\n📥 Step 1: Fetching picklists from server...');
+      if (kDebugMode) {
+        print('\n📥 Step 1: Fetching picklists from server...');
+      }
       final groupedPicklists = await getAllPickLists();
 
       if (groupedPicklists == null || groupedPicklists.isEmpty) {
-        print('❌ Failed to fetch picklists from server');
+        if (kDebugMode) {
+          print('❌ Failed to fetch picklists from server');
+        }
         return false;
       }
 
       // Step 2: Flatten and prepare for insertion
-      print('\n💾 Step 2: Preparing data for insertion...');
+      if (kDebugMode) {
+        print('\n💾 Step 2: Preparing data for insertion...');
+      }
       final allPicklists = <PickListValidation>[];
       groupedPicklists.forEach((table, fields) {
         fields.forEach((field, picklists) {
@@ -263,42 +327,68 @@ class PickListApiService {
         });
       });
 
-      print('   Total picklists to insert: ${allPicklists.length}');
+      if (kDebugMode) {
+        print('   Total picklists to insert: ${allPicklists.length}');
+      }
 
       // Step 3: Clear old data
-      print('\n🗑️ Step 3: Clearing old picklists...');
+      if (kDebugMode) {
+        print('\n🗑️ Step 3: Clearing old picklists...');
+      }
       await _databaseService.clearAllPickLists();
 
       // Step 4: Insert all picklists
-      print('\n📝 Step 4: Inserting picklists to local DB...');
+      if (kDebugMode) {
+        print('\n📝 Step 4: Inserting picklists to local DB...');
+      }
       final inserted = await _databaseService.insertPickListsSync(allPicklists);
 
       if (inserted == 0) {
-        print('❌ Failed to insert picklists');
+        if (kDebugMode) {
+          print('❌ Failed to insert picklists');
+        }
         return false;
       }
 
       // Step 5: Update sync metadata
-      print('\n📊 Step 5: Updating sync metadata...');
+      if (kDebugMode) {
+        print('\n📊 Step 5: Updating sync metadata...');
+      }
       await _databaseService.updateSyncMetadata(
         lastSyncTime: DateTime.now(),
         totalRecords: inserted,
       );
 
       // Step 6: Verify
-      print('\n✅ Step 6: Verifying sync...');
+      if (kDebugMode) {
+        print('\n✅ Step 6: Verifying sync...');
+      }
       final localCount = await _databaseService.getPickListCount();
-      print('   Local DB count: $localCount');
-      print('   Inserted: $inserted');
+      if (kDebugMode) {
+        print('   Local DB count: $localCount');
+      }
+      if (kDebugMode) {
+        print('   Inserted: $inserted');
+      }
 
-      print('\n╔════════════════════════════════════════╗');
-      print('║ ✅ SYNC COMPLETED SUCCESSFULLY!        ║');
-      print('╚════════════════════════════════════════╝\n');
+      if (kDebugMode) {
+        print('\n╔════════════════════════════════════════╗');
+      }
+      if (kDebugMode) {
+        print('║ ✅ SYNC COMPLETED SUCCESSFULLY!        ║');
+      }
+      if (kDebugMode) {
+        print('╚════════════════════════════════════════╝\n');
+      }
 
       return true;
     } catch (e) {
-      print('❌ Sync error: $e');
-      print('╚════════════════════════════════════════╝\n');
+      if (kDebugMode) {
+        print('❌ Sync error: $e');
+      }
+      if (kDebugMode) {
+        print('╚════════════════════════════════════════╝\n');
+      }
       return false;
     }
   }
@@ -306,21 +396,29 @@ class PickListApiService {
   /// Sync specific table
   Future<bool> syncPickListTable(String tableName) async {
     try {
-      print('🔄 Syncing picklist table: $tableName');
+      if (kDebugMode) {
+        print('🔄 Syncing picklist table: $tableName');
+      }
 
       final picklists = await getPickListsByTable(tableName);
 
       if (picklists == null || picklists.isEmpty) {
-        print('⚠️ No picklists found for table: $tableName');
+        if (kDebugMode) {
+          print('⚠️ No picklists found for table: $tableName');
+        }
         return false;
       }
 
       await _databaseService.insertPickListsSync(picklists);
-      print('✅ Synced $tableName: ${picklists.length} items');
+      if (kDebugMode) {
+        print('✅ Synced $tableName: ${picklists.length} items');
+      }
 
       return true;
     } catch (e) {
-      print('❌ Error syncing picklist table: $e');
+      if (kDebugMode) {
+        print('❌ Error syncing picklist table: $e');
+      }
       return false;
     }
   }
@@ -331,7 +429,9 @@ class PickListApiService {
       final metadata = await _databaseService.getSyncMetadata();
 
       if (metadata == null) {
-        print('ℹ️ No sync metadata found - sync needed');
+        if (kDebugMode) {
+          print('ℹ️ No sync metadata found - sync needed');
+        }
         return true;
       }
 
@@ -339,13 +439,19 @@ class PickListApiService {
       final now = DateTime.now();
       final hoursSinceSync = now.difference(lastSyncTime).inHours;
 
-      print('📊 Last sync: ${lastSyncTime.toLocal()}');
-      print('   Hours since sync: $hoursSinceSync');
+      if (kDebugMode) {
+        print('📊 Last sync: ${lastSyncTime.toLocal()}');
+      }
+      if (kDebugMode) {
+        print('   Hours since sync: $hoursSinceSync');
+      }
 
       // Sync needed if more than 24 hours have passed
       return hoursSinceSync > 24;
     } catch (e) {
-      print('⚠️ Error checking sync status: $e');
+      if (kDebugMode) {
+        print('⚠️ Error checking sync status: $e');
+      }
       return true; // Default to needing sync on error
     }
   }
